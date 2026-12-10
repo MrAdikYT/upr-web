@@ -38,7 +38,8 @@
 <h2>Úloha 1: Prvočísla v intervalu <span class="pts">10 b</span></h2>
 <div class="zad"><p>Program načte ze vstupu řádek se dvěma celými čísly <code>a</code> a <code>b</code> oddělenými mezerou. Pokud <code>a &gt; b</code>, vypíše <code>Invalid interval</code> a skončí s kódem <code>1</code>.</p>
 <p>Jinak vypíše všechna prvočísla z intervalu <code>[a, b]</code> (včetně krajů) na jeden řádek oddělená čárkou a mezerou (<code>", "</code>) a na další řádek <code>Count: k</code>. Pokud v intervalu žádné prvočíslo není, vypíše jen <code>No primes</code>.</p>
-<p>Test prvočíselnosti napište jako samostatnou funkci <code>int is_prime(int n)</code>. Čísla menší než 2 nejsou prvočísla.</p></div>
+<p>Test prvočíselnosti napište jako samostatnou funkci <code>int is_prime(int n)</code>. Čísla menší než 2 nejsou prvočísla.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Obě čísla se vejdou do rozsahu −100 000 až 100 000 a mohou být i záporná. <code>a</code> může být rovno <code>b</code>.</li><li>Pokud je v intervalu přesně jedno prvočíslo, vypíše se samotné a pod ním <code>Count: 1</code>.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 9 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
@@ -194,7 +195,8 @@ int main(void) {
 <li><code>Lines</code>: znaky nového řádku <code>'\n'</code>,</li>
 <li><code>Other</code>: všechny ostatní znaky.</li>
 </ul>
-<p>Výsledky vypište v tomto pořadí, každý na samostatný řádek ve tvaru <code>Letters: 25</code>. Na poslední řádek vypište nejčastější písmeno (velká a malá písmena se počítají jako stejná, vypisuje se malé): <code>Most common: e (4x)</code>. Při shodě vyhrává písmeno dřív v abecedě. Pokud ve vstupu není žádné písmeno, vypište <code>Most common: -</code>.</p></div>
+<p>Výsledky vypište v tomto pořadí, každý na samostatný řádek ve tvaru <code>Letters: 25</code>. Na poslední řádek vypište nejčastější písmeno (velká a malá písmena se počítají jako stejná, vypisuje se malé): <code>Most common: e (4x)</code>. Při shodě vyhrává písmeno dřív v abecedě. Pokud ve vstupu není žádné písmeno, vypište <code>Most common: -</code>.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Tabulátor a interpunkce patří do <code>Other</code>. <code>Lines</code> počítá znaky <code>'\n'</code>, takže poslední řádek bez odřádkování se do něj nezapočítá.</li><li>Prázdný vstup: všechny počty jsou 0 a poslední řádek je <code>Most common: -</code>.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 7 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
@@ -202,7 +204,7 @@ int main(void) {
 <textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
 <button type="button" class="tbtn jrun">Spustit testy</button>
 <div class="jstatus"></div><div class="jres"></div>
-<script type="application/json">[{"args": [], "stdin": "Ahoj, tohle je test 123.\nDruhy radek!\n", "stdout": "Letters: 25\nDigits: 3\nSpaces: 5\nLines: 2\nOther: 3\nMost common: e (4x)\n", "code": 0}, {"args": [], "stdin": "42 + 8 = 50\n", "stdout": "Letters: 0\nDigits: 5\nSpaces: 4\nLines: 1\nOther: 2\nMost common: -\n", "code": 0}, {"args": [], "stdin": "", "stdout": "Letters: 0\nDigits: 0\nSpaces: 0\nLines: 0\nOther: 0\nMost common: -\n", "code": 0}, {"args": [], "stdin": "\n\n\n", "stdout": "Letters: 0\nDigits: 0\nSpaces: 0\nLines: 3\nOther: 0\nMost common: -\n", "code": 0}, {"args": [], "stdin": "AaBb\n", "stdout": "Letters: 4\nDigits: 0\nSpaces: 0\nLines: 1\nOther: 0\nMost common: a (2x)\n", "code": 0}, {"args": [], "stdin": "zz yy\tXX!\n", "stdout": "Letters: 6\nDigits: 0\nSpaces: 1\nLines: 1\nOther: 2\nMost common: x (2x)\n", "code": 0}, {"args": [], "stdin": "WorD?\nGIRL lIne paRTy lAw CaSe reSEarch boOK\nFrIenD OFFiCe\nReAson dooR eYE WeEK healtH\nRoom lEveL StaTe MorniNG HouSe lINe?\nhEaLtH:-)\nInFormaTiOn comMUnity\nissUE servIce idEa prEsidEnt woMAn PrObLEM part 42\n", "stdout": "Letters: 168\nDigits: 2\nSpaces: 24\nLines: 8\nOther: 5\nMost common: e (25x)\n", "code": 0}]</script>
+<script type="application/json">[{"args": [], "stdin": "Ahoj, tohle je test 123.\nDruhy radek!\n", "stdout": "Letters: 25\nDigits: 3\nSpaces: 5\nLines: 2\nOther: 3\nMost common: e (4x)\n", "code": 0}, {"args": [], "stdin": "42 + 8 = 50\n", "stdout": "Letters: 0\nDigits: 5\nSpaces: 4\nLines: 1\nOther: 2\nMost common: -\n", "code": 0}, {"args": [], "stdin": "", "stdout": "Letters: 0\nDigits: 0\nSpaces: 0\nLines: 0\nOther: 0\nMost common: -\n", "code": 0}, {"args": [], "stdin": "\n\n\n", "stdout": "Letters: 0\nDigits: 0\nSpaces: 0\nLines: 3\nOther: 0\nMost common: -\n", "code": 0}, {"args": [], "stdin": "AaBb\n", "stdout": "Letters: 4\nDigits: 0\nSpaces: 0\nLines: 1\nOther: 0\nMost common: a (2x)\n", "code": 0}, {"args": [], "stdin": "zz yy\tXX!\n", "stdout": "Letters: 6\nDigits: 0\nSpaces: 1\nLines: 1\nOther: 2\nMost common: x (2x)\n", "code": 0}, {"args": [], "stdin": "\nBUSineSS\nWorlD ARt RighT,\nbOok WorK ROOm WaTer GroUp rIght\ntEACheR iDea eduCatioN EdUcAtiON riGht worlD,\n\nnumBEr hOMe PrObLEm Kind reseArCh\nARt week issUE 42\n", "stdout": "Letters: 128\nDigits: 2\nSpaces: 19\nLines: 8\nOther: 2\nMost common: r (16x)\n", "code": 0}]</script>
 </div>
 <h3>Testy</h3>
 <div class="run">
@@ -300,21 +302,21 @@ Most common: x (2x)
 </div><div class="run">
 <div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
 <code class="cmd">$ ./main</code>
-<div class="lbl">stdin</div><pre class="io in">WorD?
-GIRL lIne paRTy lAw CaSe reSEarch boOK
-FrIenD OFFiCe
-ReAson dooR eYE WeEK healtH
-Room lEveL StaTe MorniNG HouSe lINe?
-hEaLtH:-)
-InFormaTiOn comMUnity
-issUE servIce idEa prEsidEnt woMAn PrObLEM part 42
+<div class="lbl">stdin</div><pre class="io in">
+BUSineSS
+WorlD ARt RighT,
+bOok WorK ROOm WaTer GroUp rIght
+tEACheR iDea eduCatioN EdUcAtiON riGht worlD,
+
+numBEr hOMe PrObLEm Kind reseArCh
+ARt week issUE 42
 </pre>
-<div class="lbl">stdout</div><pre class="io out">Letters: 168
+<div class="lbl">stdout</div><pre class="io out">Letters: 128
 Digits: 2
-Spaces: 24
+Spaces: 19
 Lines: 8
-Other: 5
-Most common: e (25x)
+Other: 2
+Most common: r (16x)
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
@@ -374,7 +376,8 @@ int main(void) {
 <li>Vypište každý tým jako <code>poradi. nazev body (dane:obdrzene)</code>, např. <code>1. Ostrava 5 (5:4)</code>.</li>
 <li>Pokud vstup neobsahuje žádný zápas, vypište <code>No matches</code>.</li>
 </ul>
-<p>Na konci uvolněte všechnu paměť.</p></div>
+<p>Na konci uvolněte všechnu paměť.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Vstup je vždy ve správném formátu: názvy týmů obsahují jen písmena (bez mezer a čárek), skóre jsou nezáporná celá čísla a tým nikdy nehraje sám se sebou.</li><li>Stejná dvojice týmů může hrát víckrát. Velikost písmen v názvech se rozlišuje.</li><li>Prázdný vstup: vypište jen <code>No matches</code>.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 6 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
@@ -382,7 +385,7 @@ int main(void) {
 <textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
 <button type="button" class="tbtn jrun">Spustit testy</button>
 <div class="jstatus"></div><div class="jres"></div>
-<script type="application/json">[{"args": [], "stdin": "Ostrava,Praha,2:1\nBrno,Plzen,0:0\nPraha,Brno,3:0\nPlzen,Ostrava,1:1\nBrno,Ostrava,2:2\nPlzen,Praha,1:0\n", "stdout": "1. Ostrava 5 (5:4)\n2. Plzen 5 (2:1)\n3. Praha 3 (4:3)\n4. Brno 2 (2:5)\n", "code": 0}, {"args": [], "stdin": "", "stdout": "No matches\n", "code": 0}, {"args": [], "stdin": "A,B,0:0\n", "stdout": "1. A 1 (0:0)\n2. B 1 (0:0)\n", "code": 0}, {"args": [], "stdin": "A,B,1:0\nB,C,1:0\nC,A,1:0\n", "stdout": "1. A 3 (1:1)\n2. B 3 (1:1)\n3. C 3 (1:1)\n", "code": 0}, {"args": [], "stdin": "Zlin,Opava,5:5\nOpava,Zlin,0:3\nKarvina,Zlin,1:2\n", "stdout": "1. Zlin 7 (10:6)\n2. Opava 1 (5:8)\n3. Karvina 0 (1:2)\n", "code": 0}, {"args": [], "stdin": "Plzen,Sigma,3:3\nSparta,Banik,1:1\nJablonec,Banik,1:1\nSlavia,Plzen,3:1\nSlavia,Sigma,2:1\nSparta,Banik,4:3\nSparta,Jablonec,3:3\nSparta,Plzen,2:1\nSigma,Plzen,2:3\nPlzen,Sparta,4:4\nSlavia,Sigma,3:0\nSlavia,Sparta,1:1\n", "stdout": "1. Slavia 10 (9:3)\n2. Sparta 10 (15:13)\n3. Plzen 5 (12:14)\n4. Jablonec 2 (4:4)\n5. Banik 2 (5:6)\n6. Sigma 1 (6:11)\n", "code": 0}]</script>
+<script type="application/json">[{"args": [], "stdin": "Ostrava,Praha,2:1\nBrno,Plzen,0:0\nPraha,Brno,3:0\nPlzen,Ostrava,1:1\nBrno,Ostrava,2:2\nPlzen,Praha,1:0\n", "stdout": "1. Ostrava 5 (5:4)\n2. Plzen 5 (2:1)\n3. Praha 3 (4:3)\n4. Brno 2 (2:5)\n", "code": 0}, {"args": [], "stdin": "", "stdout": "No matches\n", "code": 0}, {"args": [], "stdin": "A,B,0:0\n", "stdout": "1. A 1 (0:0)\n2. B 1 (0:0)\n", "code": 0}, {"args": [], "stdin": "A,B,1:0\nB,C,1:0\nC,A,1:0\n", "stdout": "1. A 3 (1:1)\n2. B 3 (1:1)\n3. C 3 (1:1)\n", "code": 0}, {"args": [], "stdin": "Zlin,Opava,5:5\nOpava,Zlin,0:3\nKarvina,Zlin,1:2\n", "stdout": "1. Zlin 7 (10:6)\n2. Opava 1 (5:8)\n3. Karvina 0 (1:2)\n", "code": 0}, {"args": [], "stdin": "Slavia,Sigma,1:4\nSlavia,Plzen,0:0\nJablonec,Banik,2:2\nSlavia,Sigma,1:1\nJablonec,Plzen,2:4\nPlzen,Banik,2:1\nSigma,Jablonec,3:1\nJablonec,Sigma,1:0\nSlavia,Jablonec,1:1\nSigma,Jablonec,3:4\nJablonec,Slavia,3:4\nJablonec,Slavia,0:2\n", "stdout": "1. Slavia 9 (9:9)\n2. Jablonec 8 (14:19)\n3. Sigma 7 (11:8)\n4. Plzen 7 (6:3)\n5. Banik 1 (3:4)\n", "code": 0}]</script>
 </div>
 <h3>Testy</h3>
 <div class="run">
@@ -454,25 +457,24 @@ Karvina,Zlin,1:2
 </div><div class="run">
 <div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
 <code class="cmd">$ ./main</code>
-<div class="lbl">stdin</div><pre class="io in">Plzen,Sigma,3:3
-Sparta,Banik,1:1
-Jablonec,Banik,1:1
-Slavia,Plzen,3:1
-Slavia,Sigma,2:1
-Sparta,Banik,4:3
-Sparta,Jablonec,3:3
-Sparta,Plzen,2:1
-Sigma,Plzen,2:3
-Plzen,Sparta,4:4
-Slavia,Sigma,3:0
-Slavia,Sparta,1:1
+<div class="lbl">stdin</div><pre class="io in">Slavia,Sigma,1:4
+Slavia,Plzen,0:0
+Jablonec,Banik,2:2
+Slavia,Sigma,1:1
+Jablonec,Plzen,2:4
+Plzen,Banik,2:1
+Sigma,Jablonec,3:1
+Jablonec,Sigma,1:0
+Slavia,Jablonec,1:1
+Sigma,Jablonec,3:4
+Jablonec,Slavia,3:4
+Jablonec,Slavia,0:2
 </pre>
-<div class="lbl">stdout</div><pre class="io out">1. Slavia 10 (9:3)
-2. Sparta 10 (15:13)
-3. Plzen 5 (12:14)
-4. Jablonec 2 (4:4)
-5. Banik 2 (5:6)
-6. Sigma 1 (6:11)
+<div class="lbl">stdout</div><pre class="io out">1. Slavia 9 (9:9)
+2. Jablonec 8 (14:19)
+3. Sigma 7 (11:8)
+4. Plzen 7 (6:3)
+5. Banik 1 (3:4)
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>

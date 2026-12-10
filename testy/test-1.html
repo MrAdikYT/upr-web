@@ -44,7 +44,8 @@
 <li><code>Average: &lt;průměr&gt;</code> na 2 desetinná místa</li>
 <li><code>Even: &lt;počet sudých čísel&gt;</code> (nula je sudá, záporná čísla se počítají také)</li>
 </ul>
-<p>Pokud <code>n</code> není kladné číslo, nebo je na druhém řádku méně než <code>n</code> čísel, vypište řádek <code>Invalid input</code> a ukončete program s kódem <code>1</code>. Nic jiného (např. „Zadej číslo:“) nevypisujte.</p></div>
+<p>Pokud <code>n</code> není kladné číslo, nebo je na druhém řádku méně než <code>n</code> čísel, vypište řádek <code>Invalid input</code> a ukončete program s kódem <code>1</code>. Nic jiného (např. „Zadej číslo:“) nevypisujte.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Program se vždy ukončí s kódem <code>0</code>, kromě chyby <code>Invalid input</code>.</li><li>Hodnota <code>n</code> může být i nula nebo záporné číslo. Všechna čísla, jejich součet i <code>n</code> se vejdou do <code>int</code>.</li><li>Čísla na druhém řádku jsou oddělená jednou mezerou. Pokud je jich víc než <code>n</code>, přebývající ignorujte.</li><li>Průměr se zaokrouhluje tak, jak to udělá <code>printf("%.2f")</code>.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 9 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
@@ -229,7 +230,8 @@ int main(void) {
 <li>za slova vypište mezeru a v hranatých závorkách počet slov, např. <code>Hello World [2]</code>,</li>
 <li>pokud řádek neobsahuje žádné slovo, vypište jen <code>[0]</code> (bez mezery před ním).</li>
 </ul>
-<p>Pokud první řádek neobsahuje kladné číslo, vypište <code>Invalid input</code> a ukončete program s kódem <code>1</code>. Řádky načítejte pomocí <code>fgets</code>.</p></div>
+<p>Pokud první řádek neobsahuje kladné číslo, vypište <code>Invalid input</code> a ukončete program s kódem <code>1</code>. Řádky načítejte pomocí <code>fgets</code>.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Na vstupu může být méně než <code>n</code> řádků, pak zpracujte jen ty, které tam jsou. Řádky navíc ignorujte.</li><li>Řádek může být prázdný nebo obsahovat jen mezery, pak je výstup <code>[0]</code>.</li><li>Pokud první řádek není kladné číslo (např. <code>0</code>, <code>-2</code> nebo text), vypište <code>Invalid input</code> s kódem <code>1</code>. Jinak je návratový kód <code>0</code>.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 6 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
@@ -382,19 +384,20 @@ int main(void) {
 <p>Pak program načte <code>n</code> řádků ve formátu <code>nazev,pocet,cena</code> (např. <code>sroub,120,1.50</code>). Název obsahuje jen malá písmena, počet je celé číslo, cena desetinné číslo. Řádek má max. 100 znaků.</p>
 <ul>
 <li>Položku uložte do struktury. Název uložte do dynamicky alokované paměti přesně na <code>délka + 1</code> bajtů. Pro cenu použijte <code>float</code>. VLA jsou zakázaná.</li>
-<li>Vypište řádek <code>Restock:</code> a pod něj všechny položky s počtem menším než <code>min</code> (v pořadí ze vstupu) ve tvaru <code>&lt;TAB&gt;nazev (pocet pcs)</code>. Pokud taková položka není, vypište <code>&lt;TAB&gt;nothing</code>.</li>
-<li>Pak <code>Total value: X</code>, kde X je součet <code>pocet * cena</code> všech položek na 2 desetinná místa.</li>
-<li>Nakonec <code>Most expensive: nazev (cena)</code> s cenou na 2 desetinná místa. Při shodě vypište položku, která byla na vstupu dřív.</li>
+<li>Nejdřív vypište <code>Total value: X</code>, kde X je součet <code>pocet * cena</code> všech položek na 2 desetinná místa (počítejte ve <code>float</code>).</li>
+<li>Pak <code>Most expensive: nazev (cena)</code> s cenou na 2 desetinná místa. Při shodě ceny vypište položku, která byla na vstupu dřív.</li>
+<li>Nakonec vypište řádek <code>Restock:</code> a pod něj všechny položky s počtem kusů menším než <code>min</code>, <b>seřazené vzestupně podle počtu kusů</b> (při shodě v pořadí ze vstupu), každou ve tvaru <code>&lt;TAB&gt;nazev (pocet pcs)</code>. Pokud taková položka není, vypište jen <code>&lt;TAB&gt;nothing</code>.</li>
 </ul>
-<p>Na konci uvolněte všechnu alokovanou paměť. <code>&lt;TAB&gt;</code> znamená znak tabulátoru <code>\t</code>.</p></div>
+<p>Na konci uvolněte všechnu alokovanou paměť. <code>&lt;TAB&gt;</code> znamená znak tabulátoru <code>\t</code>.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Na vstupu je vždy přesně <code>n</code> řádků ve správném formátu. <code>min</code> je celé číslo, cena má nejvýš 2 desetinná místa.</li><li>Názvy se mohou opakovat. Každý řádek je samostatná položka, položky se stejným názvem se nesčítají.</li><li>Pokud parametr <code>n</code> není kladné číslo (např. <code>0</code> nebo text), je to <code>Wrong parameters</code>.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
-<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 8 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 10 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
 <div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
 <textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
 <button type="button" class="tbtn jrun">Spustit testy</button>
 <div class="jstatus"></div><div class="jres"></div>
-<script type="application/json">[{"args": ["10", "4"], "stdin": "sroub,120,1.50\nmatka,8,0.90\nvrtacka,2,1899.00\npilka,15,249.90\n", "stdout": "Restock:\n\tmatka (8 pcs)\n\tvrtacka (2 pcs)\nTotal value: 7733.70\nMost expensive: vrtacka (1899.00)\n", "code": 0}, {"args": ["1", "2"], "stdin": "kladivo,3,350.00\nmetr,5,350.00\n", "stdout": "Restock:\n\tnothing\nTotal value: 2800.00\nMost expensive: kladivo (350.00)\n", "code": 0}, {"args": ["10"], "stdin": "", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["0", "3"], "stdin": "a,1,1.00\nb,2,2.00\nc,3,3.00\n", "stdout": "Restock:\n\tnothing\nTotal value: 14.00\nMost expensive: c (3.00)\n", "code": 0}, {"args": ["5", "1"], "stdin": "lano,0,99.99\n", "stdout": "Restock:\n\tlano (0 pcs)\nTotal value: 0.00\nMost expensive: lano (99.99)\n", "code": 0}, {"args": ["3", "0"], "stdin": "", "stdout": "Wrong parameters\n", "code": 1}, {"args": [], "stdin": "", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["50", "6"], "stdin": "result,64,381.01\nworld,53,876.29\nplace,119,177.41\nback,39,665.46\nhead,49,194.69\ncommunity,103,257.82\n", "stdout": "Restock:\n\tback (39 pcs)\n\thead (49 pcs)\nTotal value: 153988.00\nMost expensive: world (876.29)\n", "code": 0}]</script>
+<script type="application/json">[{"args": ["10", "4"], "stdin": "sroub,120,1.50\nmatka,8,0.90\nvrtacka,2,1899.00\npilka,15,249.90\n", "stdout": "Total value: 7733.70\nMost expensive: vrtacka (1899.00)\nRestock:\n\tvrtacka (2 pcs)\n\tmatka (8 pcs)\n", "code": 0}, {"args": ["1", "2"], "stdin": "kladivo,3,350.00\nmetr,5,350.00\n", "stdout": "Total value: 2800.00\nMost expensive: kladivo (350.00)\nRestock:\n\tnothing\n", "code": 0}, {"args": ["10"], "stdin": "", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["10", "5"], "stdin": "sroub,120,1.50\nmatka,8,0.90\nvrtacka,2,1899.00\npilka,15,249.90\nlano,8,10.00\n", "stdout": "Total value: 7813.70\nMost expensive: vrtacka (1899.00)\nRestock:\n\tvrtacka (2 pcs)\n\tmatka (8 pcs)\n\tlano (8 pcs)\n", "code": 0}, {"args": ["5", "3"], "stdin": "kabel,1,5.00\nkabel,1,5.00\nkabel,0,5.00\n", "stdout": "Total value: 10.00\nMost expensive: kabel (5.00)\nRestock:\n\tkabel (0 pcs)\n\tkabel (1 pcs)\n\tkabel (1 pcs)\n", "code": 0}, {"args": ["0", "3"], "stdin": "a,1,1.00\nb,2,2.00\nc,3,3.00\n", "stdout": "Total value: 14.00\nMost expensive: c (3.00)\nRestock:\n\tnothing\n", "code": 0}, {"args": ["5", "1"], "stdin": "lano,0,99.99\n", "stdout": "Total value: 0.00\nMost expensive: lano (99.99)\nRestock:\n\tlano (0 pcs)\n", "code": 0}, {"args": ["3", "0"], "stdin": "", "stdout": "Wrong parameters\n", "code": 1}, {"args": [], "stdin": "", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["50", "6"], "stdin": "result,64,381.01\nworld,53,876.29\nplace,119,177.41\nback,39,665.46\nhead,49,194.69\ncommunity,103,257.82\n", "stdout": "Total value: 153988.00\nMost expensive: world (876.29)\nRestock:\n\tback (39 pcs)\n\thead (49 pcs)\n", "code": 0}]</script>
 </div>
 <h3>Testy</h3>
 <div class="run">
@@ -405,11 +408,11 @@ matka,8,0.90
 vrtacka,2,1899.00
 pilka,15,249.90
 </pre>
-<div class="lbl">stdout</div><pre class="io out">Restock:
-	matka (8 pcs)
-	vrtacka (2 pcs)
-Total value: 7733.70
+<div class="lbl">stdout</div><pre class="io out">Total value: 7733.70
 Most expensive: vrtacka (1899.00)
+Restock:
+	vrtacka (2 pcs)
+	matka (8 pcs)
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
@@ -420,10 +423,10 @@ Most expensive: vrtacka (1899.00)
 <div class="lbl">stdin</div><pre class="io in">kladivo,3,350.00
 metr,5,350.00
 </pre>
-<div class="lbl">stdout</div><pre class="io out">Restock:
-	nothing
-Total value: 2800.00
+<div class="lbl">stdout</div><pre class="io out">Total value: 2800.00
 Most expensive: kladivo (350.00)
+Restock:
+	nothing
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
@@ -437,36 +440,72 @@ Most expensive: kladivo (350.00)
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
-</div><details class="more"><summary>Další testy (5)</summary><div class="run">
+</div><details class="more"><summary>Další testy (7)</summary><div class="run">
 <div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
-<code class="cmd">$ ./main 0 3</code>
-<div class="lbl">stdin</div><pre class="io in">a,1,1.00
-b,2,2.00
-c,3,3.00
+<code class="cmd">$ ./main 10 5</code>
+<div class="lbl">stdin</div><pre class="io in">sroub,120,1.50
+matka,8,0.90
+vrtacka,2,1899.00
+pilka,15,249.90
+lano,8,10.00
 </pre>
-<div class="lbl">stdout</div><pre class="io out">Restock:
-	nothing
-Total value: 14.00
-Most expensive: c (3.00)
+<div class="lbl">stdout</div><pre class="io out">Total value: 7813.70
+Most expensive: vrtacka (1899.00)
+Restock:
+	vrtacka (2 pcs)
+	matka (8 pcs)
+	lano (8 pcs)
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div><div class="run">
 <div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
-<code class="cmd">$ ./main 5 1</code>
-<div class="lbl">stdin</div><pre class="io in">lano,0,99.99
+<code class="cmd">$ ./main 5 3</code>
+<div class="lbl">stdin</div><pre class="io in">kabel,1,5.00
+kabel,1,5.00
+kabel,0,5.00
 </pre>
-<div class="lbl">stdout</div><pre class="io out">Restock:
-	lano (0 pcs)
-Total value: 0.00
-Most expensive: lano (99.99)
+<div class="lbl">stdout</div><pre class="io out">Total value: 10.00
+Most expensive: kabel (5.00)
+Restock:
+	kabel (0 pcs)
+	kabel (1 pcs)
+	kabel (1 pcs)
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div><div class="run">
 <div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main 0 3</code>
+<div class="lbl">stdin</div><pre class="io in">a,1,1.00
+b,2,2.00
+c,3,3.00
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Total value: 14.00
+Most expensive: c (3.00)
+Restock:
+	nothing
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main 5 1</code>
+<div class="lbl">stdin</div><pre class="io in">lano,0,99.99
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Total value: 0.00
+Most expensive: lano (99.99)
+Restock:
+	lano (0 pcs)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 07</b> <span class="tname">(test_07)</span></div>
 <code class="cmd">$ ./main 3 0</code> <span class="exit">návratový kód 1</span>
 <div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
 <div class="lbl">stdout</div><pre class="io out">Wrong parameters
@@ -475,7 +514,7 @@ Most expensive: lano (99.99)
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div><div class="run">
-<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<div class="rh"><b>Test 08</b> <span class="tname">(test_08)</span></div>
 <code class="cmd">$ ./main</code> <span class="exit">návratový kód 1</span>
 <div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
 <div class="lbl">stdout</div><pre class="io out">Wrong parameters
@@ -484,7 +523,7 @@ Most expensive: lano (99.99)
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div><div class="run">
-<div class="rh"><b>Test 07</b> <span class="tname">(test_07)</span></div>
+<div class="rh"><b>Test 09</b> <span class="tname">(test_09)</span></div>
 <code class="cmd">$ ./main 50 6</code>
 <div class="lbl">stdin</div><pre class="io in">result,64,381.01
 world,53,876.29
@@ -493,17 +532,17 @@ back,39,665.46
 head,49,194.69
 community,103,257.82
 </pre>
-<div class="lbl">stdout</div><pre class="io out">Restock:
+<div class="lbl">stdout</div><pre class="io out">Total value: 153988.00
+Most expensive: world (876.29)
+Restock:
 	back (39 pcs)
 	head (49 pcs)
-Total value: 153988.00
-Most expensive: world (876.29)
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div></details>
-<details class="recall"><summary>Nápověda</summary><p>Řádek rozděl funkcí <code>strtok(radek, ",")</code> a další části <code>strtok(NULL, ",")</code>. Poslední část odděl i podle <code>"\n"</code>. Pro název: <code>malloc(strlen(nazev) + 1)</code> a <code>strcpy</code>. Pole struktur alokuj jedním <code>malloc(n * sizeof(Item))</code>.</p></details>
+<details class="recall"><summary>Nápověda</summary><p>Řádek rozděl funkcí <code>strtok(radek, ",")</code> a další části <code>strtok(NULL, ",")</code>. Poslední část odděl i podle <code>"\n"</code>. Pro název: <code>malloc(strlen(nazev) + 1)</code> a <code>strcpy</code>. Pole struktur alokuj jedním <code>malloc(n * sizeof(Item))</code>. <code>qsort</code> není stabilní, takže si do struktury ulož i pořadí na vstupu a při shodě porovnávej podle něj.</p></details>
 <details class="recall sol"><summary>Referenční řešení</summary>
 <p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-1/sklad.c" download>sklad.c</a></p>
 <pre class="code">#include &lt;stdio.h&gt;
@@ -514,7 +553,16 @@ typedef struct {
     char *name;
     int count;
     float price;
+    int order;     /* poradi na vstupu */
 } Item;
+
+/* podle poctu kusu vzestupne, pri shode podle poradi na vstupu */
+int compare_count(const void *a, const void *b) {
+    const Item *x = *(const Item **) a;
+    const Item *y = *(const Item **) b;
+    if (x-&gt;count != y-&gt;count) return x-&gt;count - y-&gt;count;
+    return x-&gt;order - y-&gt;order;
+}
 
 int main(int argc, char **argv) {
     if (argc != 3) {
@@ -546,17 +594,8 @@ int main(int argc, char **argv) {
         strcpy(items[i].name, name);
         items[i].count = atoi(count);
         items[i].price = (float) atof(price);
+        items[i].order = i;
     }
-
-    printf("Restock:\n");
-    int found = 0;
-    for (int i = 0; i &lt; n; i++) {
-        if (items[i].count &lt; minimum) {
-            printf("\t%s (%d pcs)\n", items[i].name, items[i].count);
-            found = 1;
-        }
-    }
-    if (!found) printf("\tnothing\n");
 
     float total = 0;
     int best = 0;
@@ -566,6 +605,21 @@ int main(int argc, char **argv) {
     }
     printf("Total value: %.2f\n", total);
     printf("Most expensive: %s (%.2f)\n", items[best].name, items[best].price);
+
+    /* polozky k doobjednani seradime pres pole ukazatelu */
+    Item **restock = (Item **) malloc(n * sizeof(Item *));
+    int k = 0;
+    for (int i = 0; i &lt; n; i++) {
+        if (items[i].count &lt; minimum) restock[k++] = &amp;items[i];
+    }
+    qsort(restock, k, sizeof(Item *), compare_count);
+
+    printf("Restock:\n");
+    if (k == 0) printf("\tnothing\n");
+    for (int i = 0; i &lt; k; i++) {
+        printf("\t%s (%d pcs)\n", restock[i]-&gt;name, restock[i]-&gt;count);
+    }
+    free(restock);
 
     for (int i = 0; i &lt; n; i++) free(items[i].name);
     free(items);

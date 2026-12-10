@@ -59,7 +59,8 @@
 <pre class="io">Lines: &lt;pocet radku&gt;
 Words: &lt;pocet slov&gt;
 Unique: &lt;pocet ruznych slov&gt;</pre>
-<p>a nakonec nejvýš 5 nejčastějších slov ve tvaru <code>&lt;poradi&gt;. &lt;slovo&gt; (&lt;pocet&gt;)</code>, seřazených podle počtu sestupně a při shodě abecedně. Slovo je nejdelší úsek písmen, velikost písmen se nerozlišuje (vypisujte malými). Slova se počítají z <b>upravených</b> řádků (po šifrování). Různá slova ukládejte do dynamicky rostoucího pole struktur, text slova alokujte přesně na <code>délka + 1</code> bajtů a na konci vše uvolněte.</p></div>
+<p>a nakonec nejvýš 5 nejčastějších slov ve tvaru <code>&lt;poradi&gt;. &lt;slovo&gt; (&lt;pocet&gt;)</code>, seřazených podle počtu sestupně a při shodě abecedně. Slovo je nejdelší úsek písmen, velikost písmen se nerozlišuje (vypisujte malými). Slova se počítají z <b>upravených</b> řádků (po šifrování). Různá slova ukládejte do dynamicky rostoucího pole struktur, text slova alokujte přesně na <code>délka + 1</code> bajtů a na konci vše uvolněte.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Číslo za <code>-c</code> je posloupnost číslic, která může začínat znaménkem <code>-</code>. <code>+3</code> ani <code>3a</code> nejsou platná čísla.</li><li>Normalizace se týká jen mezer (znak <code>' '</code>). Prázdné řádky se vypisují jako prázdné a do <code>Lines</code> se počítají.</li><li>Bez <code>-w</code> se řádek <code>---</code> ani statistika nevypisují. Prázdný vstup s <code>-w</code> vypíše jen <code>---</code> a tři nulové počty.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 14 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>

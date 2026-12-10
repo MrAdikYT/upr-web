@@ -42,7 +42,8 @@
 <li>popisek: <code>" 1:"</code> až <code>" 9:"</code> (s mezerou na začátku, aby byly dvojtečky pod sebou) a <code>"10+:"</code>,</li>
 <li>pokud je počet nenulový, pak mezera, tolik znaků <code>#</code>, kolik je slov, mezera a počet v závorce, např. <code> 4: ## (2)</code>,</li>
 <li>pokud je počet nula, řádek končí dvojtečkou (žádná mezera na konci).</li>
-</ul></div>
+</ul>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Vstup může být prázdný nebo obsahovat jen prázdné řádky, pak mají všechny řádky histogramu nulový počet.</li><li>Slovo nikdy nepřechází přes konec řádku. Řádek <code>C3PO</code> obsahuje dvě slova: <code>C</code> a <code>PO</code>.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 7 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
@@ -242,7 +243,8 @@ int main(void) {
 <h2>Úloha 2: Caesarova šifra <span class="pts">15 b</span></h2>
 <div class="zad"><p>Program dostane jako parametr příkazové řádky posun (celé číslo, může být záporné i větší než 26) a nepovinný přepínač <code>-d</code> (dešifrovat). Parametry mohou být v libovolném pořadí: <code>./program 3</code>, <code>./program -d 3</code>, <code>./program 3 -d</code>.</p>
 <p>Chyby (vypište <code>Wrong parameters</code> a ukončete s kódem <code>1</code>): chybí posun, je zadáno víc posunů, nebo je <code>-d</code> zadáno víckrát.</p>
-<p>Pak program čte řádky ze vstupu (max. 100 znaků) až do EOF a každý vypíše zašifrovaný: každé písmeno anglické abecedy posune o daný počet míst v abecedě (cyklicky, <code>z</code> + 1 = <code>a</code>), velká písmena zůstanou velká a malá malá. Ostatní znaky se nemění. S přepínačem <code>-d</code> se posouvá opačným směrem.</p></div>
+<p>Pak program čte řádky ze vstupu (max. 100 znaků) až do EOF a každý vypíše zašifrovaný: každé písmeno anglické abecedy posune o daný počet míst v abecedě (cyklicky, <code>z</code> + 1 = <code>a</code>), velká písmena zůstanou velká a malá malá. Ostatní znaky se nemění. S přepínačem <code>-d</code> se posouvá opačným směrem.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Každý parametr, který není <code>-d</code>, se bere jako posun a převádí se funkcí <code>atoi</code>. Druhý takový parametr je chyba (např. <code>./program 1 2</code>).</li><li>Posun <code>0</code> nebo <code>26</code> text nezmění. Prázdný vstup znamená prázdný výstup.</li><li>Program vypisuje řádky přesně tak, jak je načetl, včetně odřádkování (poslední řádek vstupu nemusí končit <code>\n</code>).</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 11 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
@@ -425,13 +427,17 @@ int main(int argc, char **argv) {
 </section><section class="task" id="u3">
 <h2>Úloha 3: Výsledky studentů <span class="pts">25 b</span></h2>
 <div class="zad"><p>Program dostane jeden parametr příkazové řádky: hranici <code>limit</code> (celé číslo). Jinak vypíše <code>Wrong parameters</code> a skončí s kódem <code>1</code>.</p>
-<p>Na prvním řádku vstupu je počet studentů <code>n</code>, pak <code>n</code> řádků ve tvaru <code>jmeno;body1;body2;body3</code>. Jméno má max. 20 znaků a uložte ho do dynamické paměti přesně na <code>délka + 1</code> bajtů.</p>
+<p>Na prvním řádku vstupu je počet studentů <code>n</code>, pak <code>n</code> řádků ve tvaru <code>jmeno;body1;body2;...;bodyK</code>. Každý student může mít jiný počet výsledků <code>K</code> (od 1 do 10), např. <code>Novak;80;65;90</code> nebo <code>Dvorak;40</code>.</p>
 <ul>
+<li>Jméno uložte do dynamické paměti přesně na <code>délka + 1</code> bajtů. Body uložte do <b>dynamicky alokovaného pole</b> ve struktuře studenta (velikost předem neznáte, pole zvětšujte pomocí <code>realloc</code>).</li>
 <li>Spočítejte průměr bodů každého studenta (<code>float</code>).</li>
 <li>Seřaďte studenty sestupně podle průměru, při shodě vzestupně podle jména (<code>strcmp</code>). Použijte <code>qsort</code>.</li>
-<li>Každého vypište jako <code>printf("%2d. %-12s%6.2f", poradi, jmeno, prumer)</code>. Pokud je průměr menší než <code>limit</code>, přidejte <code>" FAIL"</code>. Pak odřádkujte.</li>
+<li>Každého studenta vypište jako <code>printf("%2d. %-12s%6.2f", poradi, jmeno, prumer)</code>, za to mezeru a v hranatých závorkách všechny jeho body <b>seřazené sestupně</b>, oddělené mezerou, např. <code> 2. Novak        78.33 [90 80 65]</code>.</li>
+<li>Pokud je průměr menší než <code>limit</code>, přidejte na konec řádku <code>" FAIL"</code>. Pak odřádkujte.</li>
 <li>Nakonec vypište <code>Failed: k/n</code>, kde <code>k</code> je počet studentů pod hranicí.</li>
-</ul></div>
+</ul>
+<p>Na konci uvolněte všechnu paměť.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Jména jsou unikátní a mají nejvýš 20 znaků. Body jsou celá čísla od 0 do 100. <code>n</code> je alespoň 1 a vstup má vždy přesně <code>n</code> řádků.</li><li>Student se počítá jako neúspěšný, jen když je průměr <b>ostře</b> menší než <code>limit</code>.</li><li>Pokud chybí parametr nebo jich je víc, vypište <code>Wrong parameters</code> s kódem <code>1</code>. Hodnotu <code>limit</code> nekontrolujte, převeďte ji přes <code>atoi</code>.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 6 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
@@ -439,7 +445,7 @@ int main(int argc, char **argv) {
 <textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
 <button type="button" class="tbtn jrun">Spustit testy</button>
 <div class="jstatus"></div><div class="jres"></div>
-<script type="application/json">[{"args": ["50"], "stdin": "5\nNovak;80;65;90\nDvorak;40;55;30\nSvoboda;70;70;70\nBenes;90;100;95\nCerny;50;40;45\n", "stdout": " 1. Benes        95.00\n 2. Novak        78.33\n 3. Svoboda      70.00\n 4. Cerny        45.00 FAIL\n 5. Dvorak       41.67 FAIL\nFailed: 2/5\n", "code": 0}, {"args": ["60"], "stdin": "3\nKral;60;60;60\nAdam;70;50;60\nZeman;100;0;20\n", "stdout": " 1. Adam         60.00\n 2. Kral         60.00\n 3. Zeman        40.00 FAIL\nFailed: 1/3\n", "code": 0}, {"args": ["50"], "stdin": "1\nSam;50;50;50\n", "stdout": " 1. Sam          50.00\nFailed: 0/1\n", "code": 0}, {"args": ["70"], "stdin": "4\nB;80;80;80\nA;80;80;80\nD;10;20;30\nC;100;100;100\n", "stdout": " 1. C           100.00\n 2. A            80.00\n 3. B            80.00\n 4. D            20.00 FAIL\nFailed: 1/4\n", "code": 0}, {"args": [], "stdin": "1\nX;1;2;3\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["40"], "stdin": "8\nEye0;17;49;24\nMoment1;80;1;77\nHealth2;61;54;45\nForce3;99;68;21\nResearch4;66;3;22\nMonth5;69;18;20\nWay6;14;65;85\nMorning7;82;98;0\n", "stdout": " 1. Force3       62.67\n 2. Morning7     60.00\n 3. Way6         54.67\n 4. Health2      53.33\n 5. Moment1      52.67\n 6. Month5       35.67 FAIL\n 7. Research4    30.33 FAIL\n 8. Eye0         30.00 FAIL\nFailed: 3/8\n", "code": 0}]</script>
+<script type="application/json">[{"args": ["50"], "stdin": "5\nNovak;80;65;90\nDvorak;40\nSvoboda;70;70;70;100;5\nBenes;90;100\nCerny;50;40;45;60\n", "stdout": " 1. Benes        95.00 [100 90]\n 2. Novak        78.33 [90 80 65]\n 3. Svoboda      63.00 [100 70 70 70 5]\n 4. Cerny        48.75 [60 50 45 40] FAIL\n 5. Dvorak       40.00 [40] FAIL\nFailed: 2/5\n", "code": 0}, {"args": ["60"], "stdin": "3\nKral;60;60;60\nAdam;70;50\nZeman;100;0;20;80;100;60;60;60;60;0\n", "stdout": " 1. Adam         60.00 [70 50]\n 2. Kral         60.00 [60 60 60]\n 3. Zeman        54.00 [100 100 80 60 60 60 60 20 0 0] FAIL\nFailed: 1/3\n", "code": 0}, {"args": ["50"], "stdin": "1\nSam;50\n", "stdout": " 1. Sam          50.00 [50]\nFailed: 0/1\n", "code": 0}, {"args": ["70"], "stdin": "4\nB;80;80\nA;80;80;80\nD;10;20;30\nC;100\n", "stdout": " 1. C           100.00 [100]\n 2. A            80.00 [80 80 80]\n 3. B            80.00 [80 80]\n 4. D            20.00 [30 20 10] FAIL\nFailed: 1/4\n", "code": 0}, {"args": [], "stdin": "1\nX;1;2;3\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["40"], "stdin": "8\nEye0;49;24;95\nOffice1;77\nHealth2;54;45;98;99;68;21;92;66\nWay3;40;69;18\nPlace4;14\nCity5;47\nLife6;38;27;68;19;76;78\nPoint7;13;41;62\n", "stdout": " 1. Office1      77.00 [77]\n 2. Health2      67.88 [99 98 92 68 66 54 45 21]\n 3. Eye0         56.00 [95 49 24]\n 4. Life6        51.00 [78 76 68 38 27 19]\n 5. City5        47.00 [47]\n 6. Way3         42.33 [69 40 18]\n 7. Point7       38.67 [62 41 13] FAIL\n 8. Place4       14.00 [14] FAIL\nFailed: 2/8\n", "code": 0}]</script>
 </div>
 <h3>Testy</h3>
 <div class="run">
@@ -447,16 +453,16 @@ int main(int argc, char **argv) {
 <code class="cmd">$ ./main 50</code>
 <div class="lbl">stdin</div><pre class="io in">5
 Novak;80;65;90
-Dvorak;40;55;30
-Svoboda;70;70;70
-Benes;90;100;95
-Cerny;50;40;45
+Dvorak;40
+Svoboda;70;70;70;100;5
+Benes;90;100
+Cerny;50;40;45;60
 </pre>
-<div class="lbl">stdout</div><pre class="io out"> 1. Benes        95.00
- 2. Novak        78.33
- 3. Svoboda      70.00
- 4. Cerny        45.00 FAIL
- 5. Dvorak       41.67 FAIL
+<div class="lbl">stdout</div><pre class="io out"> 1. Benes        95.00 [100 90]
+ 2. Novak        78.33 [90 80 65]
+ 3. Svoboda      63.00 [100 70 70 70 5]
+ 4. Cerny        48.75 [60 50 45 40] FAIL
+ 5. Dvorak       40.00 [40] FAIL
 Failed: 2/5
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
@@ -467,12 +473,12 @@ Failed: 2/5
 <code class="cmd">$ ./main 60</code>
 <div class="lbl">stdin</div><pre class="io in">3
 Kral;60;60;60
-Adam;70;50;60
-Zeman;100;0;20
+Adam;70;50
+Zeman;100;0;20;80;100;60;60;60;60;0
 </pre>
-<div class="lbl">stdout</div><pre class="io out"> 1. Adam         60.00
- 2. Kral         60.00
- 3. Zeman        40.00 FAIL
+<div class="lbl">stdout</div><pre class="io out"> 1. Adam         60.00 [70 50]
+ 2. Kral         60.00 [60 60 60]
+ 3. Zeman        54.00 [100 100 80 60 60 60 60 20 0 0] FAIL
 Failed: 1/3
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
@@ -482,9 +488,9 @@ Failed: 1/3
 <div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
 <code class="cmd">$ ./main 50</code>
 <div class="lbl">stdin</div><pre class="io in">1
-Sam;50;50;50
+Sam;50
 </pre>
-<div class="lbl">stdout</div><pre class="io out"> 1. Sam          50.00
+<div class="lbl">stdout</div><pre class="io out"> 1. Sam          50.00 [50]
 Failed: 0/1
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
@@ -494,15 +500,15 @@ Failed: 0/1
 <div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
 <code class="cmd">$ ./main 70</code>
 <div class="lbl">stdin</div><pre class="io in">4
-B;80;80;80
+B;80;80
 A;80;80;80
 D;10;20;30
-C;100;100;100
+C;100
 </pre>
-<div class="lbl">stdout</div><pre class="io out"> 1. C           100.00
- 2. A            80.00
- 3. B            80.00
- 4. D            20.00 FAIL
+<div class="lbl">stdout</div><pre class="io out"> 1. C           100.00 [100]
+ 2. A            80.00 [80 80 80]
+ 3. B            80.00 [80 80]
+ 4. D            20.00 [30 20 10] FAIL
 Failed: 1/4
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
@@ -523,30 +529,30 @@ X;1;2;3
 <div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
 <code class="cmd">$ ./main 40</code>
 <div class="lbl">stdin</div><pre class="io in">8
-Eye0;17;49;24
-Moment1;80;1;77
-Health2;61;54;45
-Force3;99;68;21
-Research4;66;3;22
-Month5;69;18;20
-Way6;14;65;85
-Morning7;82;98;0
+Eye0;49;24;95
+Office1;77
+Health2;54;45;98;99;68;21;92;66
+Way3;40;69;18
+Place4;14
+City5;47
+Life6;38;27;68;19;76;78
+Point7;13;41;62
 </pre>
-<div class="lbl">stdout</div><pre class="io out"> 1. Force3       62.67
- 2. Morning7     60.00
- 3. Way6         54.67
- 4. Health2      53.33
- 5. Moment1      52.67
- 6. Month5       35.67 FAIL
- 7. Research4    30.33 FAIL
- 8. Eye0         30.00 FAIL
-Failed: 3/8
+<div class="lbl">stdout</div><pre class="io out"> 1. Office1      77.00 [77]
+ 2. Health2      67.88 [99 98 92 68 66 54 45 21]
+ 3. Eye0         56.00 [95 49 24]
+ 4. Life6        51.00 [78 76 68 38 27 19]
+ 5. City5        47.00 [47]
+ 6. Way3         42.33 [69 40 18]
+ 7. Point7       38.67 [62 41 13] FAIL
+ 8. Place4       14.00 [14] FAIL
+Failed: 2/8
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div></details>
-<details class="recall"><summary>Nápověda</summary><p>Porovnávací funkce pro <code>qsort</code> má hlavičku <code>int compare(const void *a, const void *b)</code>. Uvnitř si ukazatele přetypuj na <code>const Student *</code>. Vrať záporné číslo, když má být <code>a</code> před <code>b</code>. <code>%-12s</code> zarovná text doleva na 12 znaků, <code>%6.2f</code> doprava na 6 znaků.</p></details>
+<details class="recall"><summary>Nápověda</summary><p>Body každého studenta seřadíš také přes <code>qsort</code>, jen s porovnávací funkcí pro <code>int</code>. Porovnávací funkce pro <code>qsort</code> má hlavičku <code>int compare(const void *a, const void *b)</code>. Uvnitř si ukazatele přetypuj na <code>const Student *</code>. Vrať záporné číslo, když má být <code>a</code> před <code>b</code>. <code>%-12s</code> zarovná text doleva na 12 znaků, <code>%6.2f</code> doprava na 6 znaků.</p></details>
 <details class="recall sol"><summary>Referenční řešení</summary>
 <p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-2/studenti.c" download>studenti.c</a></p>
 <pre class="code">#include &lt;stdio.h&gt;
@@ -555,9 +561,14 @@ Failed: 3/8
 
 typedef struct {
     char *name;
-    int points[3];
+    int *points;   /* dynamicke pole bodu */
+    int count;
     float average;
 } Student;
+
+int compare_points(const void *a, const void *b) {
+    return *(const int *) b - *(const int *) a;   /* sestupne */
+}
 
 int compare(const void *a, const void *b) {
     const Student *s1 = (const Student *) a;
@@ -565,6 +576,28 @@ int compare(const void *a, const void *b) {
     if (s1-&gt;average &gt; s2-&gt;average) return -1;
     if (s1-&gt;average &lt; s2-&gt;average) return 1;
     return strcmp(s1-&gt;name, s2-&gt;name);
+}
+
+/* nacte studenta z radku "jmeno;b1;b2;..." */
+void parse_student(Student *s, char *line) {
+    char *name = strtok(line, ";\n");
+    s-&gt;name = (char *) malloc(strlen(name) + 1);
+    strcpy(s-&gt;name, name);
+
+    s-&gt;points = NULL;
+    s-&gt;count = 0;
+    int capacity = 0;
+    int sum = 0;
+    for (char *tok = strtok(NULL, ";\n"); tok != NULL; tok = strtok(NULL, ";\n")) {
+        if (s-&gt;count == capacity) {
+            capacity = capacity == 0 ? 4 : capacity * 2;
+            s-&gt;points = (int *) realloc(s-&gt;points, capacity * sizeof(int));
+        }
+        s-&gt;points[s-&gt;count++] = atoi(tok);
+        sum += atoi(tok);
+    }
+    s-&gt;average = (float) sum / s-&gt;count;
+    qsort(s-&gt;points, s-&gt;count, sizeof(int), compare_points);
 }
 
 int main(int argc, char **argv) {
@@ -575,31 +608,24 @@ int main(int argc, char **argv) {
     int limit = atoi(argv[1]);
 
     char line[101];
-    if (fgets(line, sizeof(line), stdin) == NULL) return 1;
+    fgets(line, sizeof(line), stdin);
     int n = atoi(line);
 
     Student *students = (Student *) malloc(n * sizeof(Student));
-    if (students == NULL) return 1;
-
     for (int i = 0; i &lt; n; i++) {
         fgets(line, sizeof(line), stdin);
-        char *name = strtok(line, ";");
-        students[i].name = (char *) malloc(strlen(name) + 1);
-        strcpy(students[i].name, name);
-        int sum = 0;
-        for (int j = 0; j &lt; 3; j++) {
-            students[i].points[j] = atoi(strtok(NULL, ";\n"));
-            sum += students[i].points[j];
-        }
-        students[i].average = sum / 3.0f;
+        parse_student(&amp;students[i], line);
     }
 
     qsort(students, n, sizeof(Student), compare);
 
     int failed = 0;
     for (int i = 0; i &lt; n; i++) {
-        printf("%2d. %-12s%6.2f", i + 1, students[i].name, students[i].average);
-        if (students[i].average &lt; limit) {
+        Student *s = &amp;students[i];
+        printf("%2d. %-12s%6.2f [", i + 1, s-&gt;name, s-&gt;average);
+        for (int j = 0; j &lt; s-&gt;count; j++) printf(j == 0 ? "%d" : " %d", s-&gt;points[j]);
+        printf("]");
+        if (s-&gt;average &lt; limit) {
             printf(" FAIL");
             failed++;
         }
@@ -607,7 +633,10 @@ int main(int argc, char **argv) {
     }
     printf("Failed: %d/%d\n", failed, n);
 
-    for (int i = 0; i &lt; n; i++) free(students[i].name);
+    for (int i = 0; i &lt; n; i++) {
+        free(students[i].name);
+        free(students[i].points);
+    }
     free(students);
     return 0;
 }

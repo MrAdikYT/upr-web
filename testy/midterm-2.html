@@ -47,7 +47,8 @@
 <li>Pokud příkaz odkazuje na neexistující účet, vypíše <code>Error: unknown account &lt;jmeno&gt;</code> (u <code>transfer</code> pro první neexistující z obou účtů). Tato chyba má přednost před nedostatkem peněz.</li>
 <li>Neznámý příkaz: <code>Unknown command</code>. Prázdné řádky přeskočte.</li>
 </ul>
-<p>Na konci vypište <code>Total: &lt;součet zůstatků všech účtů&gt;</code> a uvolněte všechnu paměť. <code>&lt;TAB&gt;</code> je znak tabulátoru.</p></div>
+<p>Na konci vypište <code>Total: &lt;součet zůstatků všech účtů&gt;</code> a uvolněte všechnu paměť. <code>&lt;TAB&gt;</code> je znak tabulátoru.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Příkazy mají vždy správný počet parametrů a částky se vejdou do <code>int</code>. Jména jsou unikátní a velikost písmen se rozlišuje.</li><li>Převod na stejný účet (<code>transfer a a 10</code>) je povolený: zůstatek se nezmění, pokud na účtu je aspoň daná částka, a vypíše se <code>a: X, a: X</code>.</li><li>Pokud není otevřený žádný účet, <code>report</code> vypíše jen <code>Report:</code> a na konci je <code>Total: 0</code>.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 7 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>

@@ -6,7 +6,16 @@ typedef struct {
     char *name;
     int count;
     float price;
+    int order;     /* poradi na vstupu */
 } Item;
+
+/* podle poctu kusu vzestupne, pri shode podle poradi na vstupu */
+int compare_count(const void *a, const void *b) {
+    const Item *x = *(const Item **) a;
+    const Item *y = *(const Item **) b;
+    if (x->count != y->count) return x->count - y->count;
+    return x->order - y->order;
+}
 
 int main(int argc, char **argv) {
     if (argc != 3) {
@@ -38,17 +47,8 @@ int main(int argc, char **argv) {
         strcpy(items[i].name, name);
         items[i].count = atoi(count);
         items[i].price = (float) atof(price);
+        items[i].order = i;
     }
-
-    printf("Restock:\n");
-    int found = 0;
-    for (int i = 0; i < n; i++) {
-        if (items[i].count < minimum) {
-            printf("\t%s (%d pcs)\n", items[i].name, items[i].count);
-            found = 1;
-        }
-    }
-    if (!found) printf("\tnothing\n");
 
     float total = 0;
     int best = 0;
@@ -58,6 +58,21 @@ int main(int argc, char **argv) {
     }
     printf("Total value: %.2f\n", total);
     printf("Most expensive: %s (%.2f)\n", items[best].name, items[best].price);
+
+    /* polozky k doobjednani seradime pres pole ukazatelu */
+    Item **restock = (Item **) malloc(n * sizeof(Item *));
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        if (items[i].count < minimum) restock[k++] = &items[i];
+    }
+    qsort(restock, k, sizeof(Item *), compare_count);
+
+    printf("Restock:\n");
+    if (k == 0) printf("\tnothing\n");
+    for (int i = 0; i < k; i++) {
+        printf("\t%s (%d pcs)\n", restock[i]->name, restock[i]->count);
+    }
+    free(restock);
 
     for (int i = 0; i < n; i++) free(items[i].name);
     free(items);

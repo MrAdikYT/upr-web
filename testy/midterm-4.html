@@ -48,7 +48,8 @@
 <li><code>out</code>: pokud auto na parkovišti není, vypíše <code>Error: &lt;SPZ&gt; not found</code>. Jinak spočítá dobu stání a parkovné: platí se každá započatá hodina, minimálně jedna. Vypíše <code>&lt;SPZ&gt; left after &lt;H&gt;h &lt;MM&gt;m, fee &lt;částka&gt;</code> (minuty vždy dvoumístně, např. <code>1h 05m</code>) a auto z pole odstraní tak, aby se <b>zachovalo pořadí</b> ostatních.</li>
 <li>Jiné řádky (prázdné, neúplné) přeskočte.</li>
 </ul>
-<p>Na konci vypíše <code>Still parked: &lt;počet&gt;</code>, pod tím SPZ všech aut, která zůstala, v pořadí příjezdu, každou jako <code>&lt;TAB&gt;&lt;SPZ&gt;</code>, a nakonec <code>Revenue: &lt;celkové parkovné&gt;</code>. Uvolněte všechnu paměť.</p></div>
+<p>Na konci vypíše <code>Still parked: &lt;počet&gt;</code>, pod tím SPZ všech aut, která zůstala, v pořadí příjezdu, každou jako <code>&lt;TAB&gt;&lt;SPZ&gt;</code>, a nakonec <code>Revenue: &lt;celkové parkovné&gt;</code>. Uvolněte všechnu paměť.</p>
+<div class="box upr"><p><b>Upřesnění</b></p><ul><li>Cena za hodinu je kladné celé číslo. Čas odjezdu je vždy stejný nebo pozdější než čas příjezdu.</li><li>SPZ má nejvýš 20 znaků, velikost písmen se rozlišuje. Auto, které odjelo, může znovu přijet.</li><li>Řádek, který nemá tři části nebo má jinou akci než <code>in</code> a <code>out</code>, přeskočte bez výpisu.</li></ul></div></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
 <p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 7 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
