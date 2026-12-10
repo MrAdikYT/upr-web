@@ -59,6 +59,17 @@
     return Promise.all([...list].map(f => f.text().then(t => [f.name, t])));
   }
 
+  if (document.querySelector('.judge')) {
+    const stop = e => {
+      if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'none';
+      }
+    };
+    window.addEventListener('dragover', stop);
+    window.addEventListener('drop', stop);
+  }
+
   document.querySelectorAll('.judge').forEach(box => {
     const tests = JSON.parse(box.querySelector('script[type="application/json"]').textContent);
     const input = box.querySelector('input[type=file]');
@@ -70,22 +81,49 @@
     const chosen = document.createElement('div');
     chosen.className = 'side jfiles';
     input.parentNode.after(chosen);
+    let picked = [];
     const showFiles = () => {
-      chosen.textContent = input.files.length ? 'Vybráno: ' + [...input.files].map(f => f.name).join(', ') : '';
+      chosen.textContent = picked.length ? 'Vybráno: ' + picked.map(f => f.name).join(', ') : '';
     };
-    input.addEventListener('change', showFiles);
-    box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('drag'); });
-    box.addEventListener('dragleave', () => box.classList.remove('drag'));
+    const addFiles = list => {
+      for (const f of list) {
+        if (!/\.[ch]$/i.test(f.name)) continue;
+        picked = picked.filter(g => g.name !== f.name).concat(f);
+      }
+      showFiles();
+    };
+    input.addEventListener('change', () => { picked = []; addFiles([...input.files]); });
+    const over = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      box.classList.add('drag');
+    };
+    box.addEventListener('dragenter', over);
+    box.addEventListener('dragover', over);
+    box.addEventListener('dragleave', e => { if (!box.contains(e.relatedTarget)) box.classList.remove('drag'); });
     box.addEventListener('drop', e => {
       e.preventDefault();
+      e.stopPropagation();
       box.classList.remove('drag');
-      if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; showFiles(); }
+      const dt = e.dataTransfer;
+      let list = dt && dt.files ? [...dt.files] : [];
+      if (!list.length && dt && dt.items) {
+        list = [...dt.items].filter(it => it.kind === 'file').map(it => it.getAsFile()).filter(Boolean);
+      }
+      if (list.length) {
+        picked = [];
+        addFiles(list);
+        if (!picked.length) chosen.textContent = 'Přetáhni soubory .c nebo .h.';
+      } else {
+        chosen.textContent = 'Soubory se nepodařilo načíst, vyber je tlačítkem.';
+      }
     });
 
     btn.onclick = async () => {
       let files = {};
-      if (input.files.length) {
-        for (const [name, text] of await readFiles(input.files)) files[name.replace(/[^\w.\-]/g, '_')] = text;
+      if (picked.length) {
+        for (const [name, text] of await readFiles(picked)) files[name.replace(/[^\w.\-]/g, '_')] = text;
       } else if (area.value.trim()) {
         files['main.c'] = area.value;
       }
