@@ -43,17 +43,8 @@
   }
 
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const vis = s => esc(s).replace(/ /g, '<span class="ws">·</span>').replace(/\t/g, '<span class="ws">→\t</span>');
 
-  function diffHtml(exp, got) {
-    const a = exp.split('\n'), b = got.split('\n');
-    let i = 0;
-    while (i < a.length && i < b.length && a[i] === b[i]) i++;
-    const row = (k, arr) => k < arr.length ? vis(arr[k]) : '<i>(řádek chybí)</i>';
-    return `<p>První rozdíl na řádku ${i + 1}:</p><pre>očekáváno: ${row(i, a)}\ntvůj:       ${row(i, b)}</pre>` +
-      `<div class="two"><div><div class="lbl">očekávaný stdout</div><pre>${vis(exp) || '<i>(empty)</i>'}</pre></div>` +
-      `<div><div class="lbl">tvůj stdout</div><pre>${vis(got) || '<i>(empty)</i>'}</pre></div></div>`;
-  }
+  const diffHtml = (exp, got) => window.uprDiff(exp, got);
 
   function readFiles(list) {
     return Promise.all([...list].map(f => f.text().then(t => [f.name, t])));
