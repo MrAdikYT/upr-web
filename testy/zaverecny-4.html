@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Závěrečný test 4: Kalkulačka s proměnnými: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=3">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="zaverecny-3.html">← Závěrečný test 3</a> · <a href="../jak-na-test.html">Jak na test</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · závěrečný test 4 · jeden program</div>
+<h1>Závěrečný test 4: Kalkulačka s proměnnými</h1>
+<p class="lede">Jeden program ze tří částí: vyhodnocení výrazů v postfixové notaci se zásobníkem, proměnné v dynamickém poli a správa proměnných s chybami. Jedno zadání, jeden soubor, 10 bodů, 120 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
+<ul>
+<li>Řešení odevzdejte jako jeden soubor s koncovkou <code>.c</code> (případně s vlastními <code>.h</code>). Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
+<li>Žádný řádek na vstupu nebude mít více než <code>100</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
+<li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
+<li>Vstup bude vždy ve formátu popsaném v zadání. Kontrolujte jen chyby, které zadání výslovně jmenuje.</li>
+<li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
+<li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
+<li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
+<li>Na test máte <code>120</code> minut, můžete získat maximálně <code>10</code> bodů. Povolené jsou jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+</ul>
+<p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
+<p><button type="button" id="tstart" class="tbtn" data-min="120">Spustit stopky 120:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<p class="dl"><a class="tbtn" href="zaverecny-4.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
+
+<section class="task" id="u1">
+<h2>Kalkulačka s proměnnými <span class="pts">10 b</span></h2>
+<div class="zad"><p>Vytvořte jednoduchý interpret, který čte příkazy ze standardního vstupu až do jeho konce, každý na samostatném řádku. Řádky se číslují od 1 včetně prázdných, prázdné řádky se přeskakují. Části příkazu jsou oddělené mezerou. Úloha má tři části, testy jsou seřazené podle nich.</p>
+
+<h3>Část 1: <code>print</code> a postfixové výrazy (3 b)</h3>
+<p><code>print &lt;vyraz&gt;</code> vyhodnotí výraz v postfixové notaci a vypíše výsledek. Token výrazu je celé číslo (může začínat <code>-</code>, např. <code>-7</code>) nebo operátor <code>+ - * / %</code>. Číslo se vloží na zásobník, operátor vezme dvě horní hodnoty (<code>b</code> je vrchol, <code>a</code> pod ním) a vloží <code>a op b</code>. Dělení a zbytek jsou celočíselné jako v C. Zásobník implementujte jako dynamicky rostoucí pole.</p>
+<p>Chyby (vypíše se jen první chyba na řádku a příkaz se neprovede):</p>
+<ul>
+<li><code>Line &lt;n&gt;: invalid expression</code>: operátor nemá dvě hodnoty, výraz je prázdný, nebo na konci nezůstala na zásobníku právě jedna hodnota,</li>
+<li><code>Line &lt;n&gt;: division by zero</code>: dělení nebo zbytek po dělení nulou,</li>
+<li><code>Line &lt;n&gt;: invalid token &lt;token&gt;</code>: token není číslo, operátor ani název proměnné.</li>
+</ul>
+
+<h3>Část 2: proměnné (3 b)</h3>
+<p><code>&lt;nazev&gt; = &lt;vyraz&gt;</code> vyhodnotí výraz a uloží výsledek do proměnné (název obsahuje jen malá písmena). Pokud proměnná existuje, přepíše se její hodnota. Nic se nevypisuje. Ve výrazech se může objevit název proměnné, za který se dosadí její hodnota. Neexistující proměnná je chyba <code>Line &lt;n&gt;: unknown variable &lt;nazev&gt;</code>.</p>
+<p>Proměnné ukládejte do dynamicky rostoucího pole struktur, název alokujte přesně na <code>délka + 1</code> bajtů.</p>
+
+<h3>Část 3: správa proměnných (4 b)</h3>
+<ul>
+<li><code>vars</code>: vypíše všechny proměnné seřazené podle názvu jako <code>&lt;nazev&gt; = &lt;hodnota&gt;</code>, nebo <code>No variables</code>, když žádná není.</li>
+<li><code>del &lt;nazev&gt;</code>: smaže proměnnou, nic nevypisuje. Pokud neexistuje, vypíše <code>Line &lt;n&gt;: unknown variable &lt;nazev&gt;</code>.</li>
+<li>Řádek, který není <code>print</code>, <code>vars</code>, <code>del</code> ani přiřazení (např. chybí <code>=</code>), je chyba <code>Line &lt;n&gt;: invalid command</code>.</li>
+</ul>
+<p>Na konci uvolněte všechnu paměť.</p></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 8 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "print 3 4 +\nprint 5 1 2 + 4 * + 3 -\nprint -7 2 /\nprint -7 2 %\n", "stdout": "7\n14\n-3\n-1\n", "code": 0}, {"args": [], "stdin": "print 1 +\nprint 1 2\nprint\nprint 7 0 /\nprint 7 0 %\nprint 2 $ +\nprint 2 3 ^\n\nprint 42\n", "stdout": "Line 1: invalid expression\nLine 2: invalid expression\nLine 3: invalid expression\nLine 4: division by zero\nLine 5: division by zero\nLine 6: invalid token $\nLine 7: invalid token ^\n42\n", "code": 0}, {"args": [], "stdin": "x = 10\ny = x 3 *\nprint x y +\nprint z\nx = x 1 +\nprint x\n", "stdout": "40\nLine 4: unknown variable z\n11\n", "code": 0}, {"args": [], "stdin": "a = 1 0 /\nprint a\nb = 5\nb = b b *\nb = b b *\nprint b\nc = b q +\n", "stdout": "Line 1: division by zero\nLine 2: unknown variable a\n625\nLine 7: unknown variable q\n", "code": 0}, {"args": [], "stdin": "vars\n", "stdout": "No variables\n", "code": 0}, {"args": [], "stdin": "zeta = 1\nalfa = 2\nmid = alfa zeta -\nvars\ndel alfa\nvars\ndel alfa\nprint alfa\n", "stdout": "alfa = 2\nmid = 1\nzeta = 1\nmid = 1\nzeta = 1\nLine 7: unknown variable alfa\nLine 8: unknown variable alfa\n", "code": 0}, {"args": [], "stdin": "hello world\nx 5\nx = \n= 5\n123 = 4\nprint 1 1 +\n", "stdout": "Line 1: invalid command\nLine 2: invalid command\nLine 3: invalid expression\nLine 4: invalid command\nLine 5: invalid command\n2\n", "code": 0}, {"args": [], "stdin": "print 3 4 +\nx = 10\ny = x 3 *\nprint x y +\nprint z\nx = x 1 +\nprint 7 0 %\nprint 1 +\nprint 1 2\nprint 2 $ +\nvars\ndel y\ndel q\nvars\nhello world\nprint\n\nz =\nprint -7 2 /\n", "stdout": "7\n40\nLine 5: unknown variable z\nLine 7: division by zero\nLine 8: invalid expression\nLine 9: invalid expression\nLine 10: invalid token $\nx = 11\ny = 30\nLine 13: unknown variable q\nx = 11\nLine 15: invalid command\nLine 16: invalid expression\nLine 18: invalid expression\n-3\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">print 3 4 +
+print 5 1 2 + 4 * + 3 -
+print -7 2 /
+print -7 2 %
+</pre>
+<div class="lbl">stdout</div><pre class="io out">7
+14
+-3
+-1
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">print 1 +
+print 1 2
+print
+print 7 0 /
+print 7 0 %
+print 2 $ +
+print 2 3 ^
+
+print 42
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 1: invalid expression
+Line 2: invalid expression
+Line 3: invalid expression
+Line 4: division by zero
+Line 5: division by zero
+Line 6: invalid token $
+Line 7: invalid token ^
+42
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">x = 10
+y = x 3 *
+print x y +
+print z
+x = x 1 +
+print x
+</pre>
+<div class="lbl">stdout</div><pre class="io out">40
+Line 4: unknown variable z
+11
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (5)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">a = 1 0 /
+print a
+b = 5
+b = b b *
+b = b b *
+print b
+c = b q +
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 1: division by zero
+Line 2: unknown variable a
+625
+Line 7: unknown variable q
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">vars
+</pre>
+<div class="lbl">stdout</div><pre class="io out">No variables
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">zeta = 1
+alfa = 2
+mid = alfa zeta -
+vars
+del alfa
+vars
+del alfa
+print alfa
+</pre>
+<div class="lbl">stdout</div><pre class="io out">alfa = 2
+mid = 1
+zeta = 1
+mid = 1
+zeta = 1
+Line 7: unknown variable alfa
+Line 8: unknown variable alfa
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">hello world
+x 5
+x = 
+= 5
+123 = 4
+print 1 1 +
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 1: invalid command
+Line 2: invalid command
+Line 3: invalid expression
+Line 4: invalid command
+Line 5: invalid command
+2
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 07</b> <span class="tname">(test_07)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">print 3 4 +
+x = 10
+y = x 3 *
+print x y +
+print z
+x = x 1 +
+print 7 0 %
+print 1 +
+print 1 2
+print 2 $ +
+vars
+del y
+del q
+vars
+hello world
+print
+
+z =
+print -7 2 /
+</pre>
+<div class="lbl">stdout</div><pre class="io out">7
+40
+Line 5: unknown variable z
+Line 7: division by zero
+Line 8: invalid expression
+Line 9: invalid expression
+Line 10: invalid token $
+x = 11
+y = 30
+Line 13: unknown variable q
+x = 11
+Line 15: invalid command
+Line 16: invalid expression
+Line 18: invalid expression
+-3
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
+<details class="recall"><summary>Nápověda</summary><p>Na začátku řádku vezmi první token přes <code>strtok(line, " ")</code> a podle něj se rozhodni. Pro výraz pak pokračuj <code>strtok(NULL, " ")</code>. Samotné <code>-</code> je operátor, <code>-7</code> je číslo, takže nejdřív testuj, jestli je token číslo. Při mazání proměnné uvolni její název a zbytek pole posuň doleva.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/zaverecny-4/kalk.c" download>kalk.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;ctype.h&gt;
+
+typedef struct {
+    char *name;
+    int value;
+} Variable;
+
+typedef struct {
+    Variable *data;
+    int size;
+    int capacity;
+} Variables;
+
+typedef struct {
+    int *data;
+    int size;
+    int capacity;
+} Stack;
+
+void push(Stack *s, int x) {
+    if (s-&gt;size == s-&gt;capacity) {
+        s-&gt;capacity = s-&gt;capacity == 0 ? 8 : s-&gt;capacity * 2;
+        s-&gt;data = (int *) realloc(s-&gt;data, s-&gt;capacity * sizeof(int));
+    }
+    s-&gt;data[s-&gt;size++] = x;
+}
+
+int find(const Variables *v, const char *name) {
+    for (int i = 0; i &lt; v-&gt;size; i++) {
+        if (strcmp(v-&gt;data[i].name, name) == 0) return i;
+    }
+    return -1;
+}
+
+void set(Variables *v, const char *name, int value) {
+    int i = find(v, name);
+    if (i &gt;= 0) {
+        v-&gt;data[i].value = value;
+        return;
+    }
+    if (v-&gt;size == v-&gt;capacity) {
+        v-&gt;capacity = v-&gt;capacity == 0 ? 4 : v-&gt;capacity * 2;
+        v-&gt;data = (Variable *) realloc(v-&gt;data, v-&gt;capacity * sizeof(Variable));
+    }
+    v-&gt;data[v-&gt;size].name = (char *) malloc(strlen(name) + 1);
+    strcpy(v-&gt;data[v-&gt;size].name, name);
+    v-&gt;data[v-&gt;size].value = value;
+    v-&gt;size++;
+}
+
+void delete(Variables *v, int i) {
+    free(v-&gt;data[i].name);
+    for (int k = i; k &lt; v-&gt;size - 1; k++) v-&gt;data[k] = v-&gt;data[k + 1];
+    v-&gt;size--;
+}
+
+int is_number(const char *s) {
+    if (*s == '-') s++;
+    if (*s == '\0') return 0;
+    for (; *s != '\0'; s++) {
+        if (!isdigit((unsigned char) *s)) return 0;
+    }
+    return 1;
+}
+
+int is_name(const char *s) {
+    if (*s == '\0') return 0;
+    for (; *s != '\0'; s++) {
+        if (*s &lt; 'a' || *s &gt; 'z') return 0;
+    }
+    return 1;
+}
+
+/* vyhodnoti vyraz z tokenu ziskanych pres strtok(NULL, " ");
+   vrati 1 pri uspechu, jinak vypise chybu a vrati 0 */
+int evaluate(const Variables *v, int line, int *result) {
+    Stack s = {NULL, 0, 0};
+    int ok = 1;
+    int any = 0;
+    for (char *tok = strtok(NULL, " "); tok != NULL &amp;&amp; ok; tok = strtok(NULL, " ")) {
+        any = 1;
+        if (is_number(tok)) {
+            push(&amp;s, atoi(tok));
+        } else if (is_name(tok)) {
+            int i = find(v, tok);
+            if (i &lt; 0) {
+                printf("Line %d: unknown variable %s\n", line, tok);
+                ok = 0;
+            } else {
+                push(&amp;s, v-&gt;data[i].value);
+            }
+        } else if (strlen(tok) == 1 &amp;&amp; strchr("+-*/%", tok[0]) != NULL) {
+            if (s.size &lt; 2) {
+                printf("Line %d: invalid expression\n", line);
+                ok = 0;
+                break;
+            }
+            int b = s.data[--s.size];
+            int a = s.data[--s.size];
+            if ((tok[0] == '/' || tok[0] == '%') &amp;&amp; b == 0) {
+                printf("Line %d: division by zero\n", line);
+                ok = 0;
+                break;
+            }
+            switch (tok[0]) {
+                case '+': push(&amp;s, a + b); break;
+                case '-': push(&amp;s, a - b); break;
+                case '*': push(&amp;s, a * b); break;
+                case '/': push(&amp;s, a / b); break;
+                default:  push(&amp;s, a % b); break;
+            }
+        } else {
+            printf("Line %d: invalid token %s\n", line, tok);
+            ok = 0;
+        }
+    }
+    if (ok &amp;&amp; (!any || s.size != 1)) {
+        printf("Line %d: invalid expression\n", line);
+        ok = 0;
+    }
+    if (ok) *result = s.data[0];
+    free(s.data);
+    return ok;
+}
+
+int compare(const void *a, const void *b) {
+    return strcmp(((const Variable *) a)-&gt;name, ((const Variable *) b)-&gt;name);
+}
+
+int main(void) {
+    Variables v = {NULL, 0, 0};
+    char line[102];
+    int number = 0;
+
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        number++;
+        line[strcspn(line, "\n")] = '\0';
+        char *first = strtok(line, " ");
+        if (first == NULL) continue;
+        int result;
+
+        if (strcmp(first, "print") == 0) {
+            if (evaluate(&amp;v, number, &amp;result)) printf("%d\n", result);
+        } else if (strcmp(first, "vars") == 0) {
+            if (v.size == 0) {
+                printf("No variables\n");
+            } else {
+                Variable *copy = (Variable *) malloc(v.size * sizeof(Variable));
+                memcpy(copy, v.data, v.size * sizeof(Variable));
+                qsort(copy, v.size, sizeof(Variable), compare);
+                for (int i = 0; i &lt; v.size; i++) printf("%s = %d\n", copy[i].name, copy[i].value);
+                free(copy);
+            }
+        } else if (strcmp(first, "del") == 0) {
+            char *name = strtok(NULL, " ");
+            int i = name != NULL ? find(&amp;v, name) : -1;
+            if (i &lt; 0) printf("Line %d: unknown variable %s\n", number, name != NULL ? name : "");
+            else delete(&amp;v, i);
+        } else if (is_name(first)) {
+            char *eq = strtok(NULL, " ");
+            if (eq == NULL || strcmp(eq, "=") != 0) {
+                printf("Line %d: invalid command\n", number);
+            } else if (evaluate(&amp;v, number, &amp;result)) {
+                set(&amp;v, first, result);
+            }
+        } else {
+            printf("Line %d: invalid command\n", number);
+        }
+    }
+
+    for (int i = 0; i &lt; v.size; i++) free(v.data[i].name);
+    free(v.data);
+    return 0;
+}
+</pre></details>
+</section>
+</main>
+<script src="../assets/upr.js?v=3"></script>
+<script src="../assets/judge.js?v=3"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

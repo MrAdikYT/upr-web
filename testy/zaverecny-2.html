@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Závěrečný test 2: Textový nástroj: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=3">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="zaverecny-1.html">← Závěrečný test 1</a> · <a href="../jak-na-test.html">Jak na test</a> · <a href="zaverecny-3.html">Závěrečný test 3 →</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · závěrečný test 2 · jeden program</div>
+<h1>Závěrečný test 2: Textový nástroj</h1>
+<p class="lede">Jeden program ze tří částí: přepínače příkazové řádky v libovolném pořadí, úprava řádků na místě a statistika slov s řazením. Jedno zadání, jeden soubor, 10 bodů, 120 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
+<ul>
+<li>Řešení odevzdejte jako jeden soubor s koncovkou <code>.c</code> (případně s vlastními <code>.h</code>). Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
+<li>Žádný řádek na vstupu nebude mít více než <code>100</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
+<li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
+<li>Vstup bude vždy ve formátu popsaném v zadání. Kontrolujte jen chyby, které zadání výslovně jmenuje.</li>
+<li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
+<li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
+<li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
+<li>Na test máte <code>120</code> minut, můžete získat maximálně <code>10</code> bodů. Povolené jsou jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+</ul>
+<p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
+<p><button type="button" id="tstart" class="tbtn" data-min="120">Spustit stopky 120:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<p class="dl"><a class="tbtn" href="zaverecny-2.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
+
+<section class="task" id="u1">
+<h2>Textový nástroj <span class="pts">10 b</span></h2>
+<div class="zad"><p>Vytvořte program, který čte text ze standardního vstupu a podle přepínačů z příkazové řádky ho upravuje a počítá statistiky. Úloha má tři části, testy jsou seřazené podle nich.</p>
+
+<h3>Část 1: přepínače (3 b)</h3>
+<p>Program může dostat tyto nepovinné přepínače v libovolném pořadí:</p>
+<ul>
+<li><code>-n</code>: normalizace mezer,</li>
+<li><code>-c &lt;posun&gt;</code>: Caesarova šifra, za <code>-c</code> musí následovat celé číslo (může být záporné, např. <code>-3</code>),</li>
+<li><code>-w</code>: statistika slov na konci.</li>
+</ul>
+<p>Každý přepínač smí být zadán nejvýš jednou. Pokud je přepínač zadán dvakrát, za <code>-c</code> chybí číslo nebo není celé číslo, nebo je zadán jakýkoliv jiný parametr, vypište <code>Wrong parameters</code> a ukončete program s kódem <code>1</code>. Bez přepínačů program vypíše vstup beze změny.</p>
+
+<h3>Část 2: úprava řádků (3 b)</h3>
+<p>Program čte řádky až do konce vstupu (max. 100 znaků) a každý hned vypíše upravený. Úpravy se provádějí v tomto pořadí, bez ohledu na pořadí přepínačů:</p>
+<ol>
+<li><code>-n</code>: odstraní mezery na začátku a na konci řádku a každou skupinu mezer uvnitř nahradí jedinou mezerou. Úpravu proveďte přímo v načteném řetězci (bez pomocného pole).</li>
+<li><code>-c &lt;posun&gt;</code>: posune každé písmeno anglické abecedy o daný počet míst (cyklicky, velikost písmen se zachová, ostatní znaky se nemění).</li>
+</ol>
+
+<h3>Část 3: statistika slov <code>-w</code> (4 b)</h3>
+<p>S přepínačem <code>-w</code> program po vypsání všech řádků vypíše řádek <code>---</code> a pak:</p>
+<pre class="io">Lines: &lt;pocet radku&gt;
+Words: &lt;pocet slov&gt;
+Unique: &lt;pocet ruznych slov&gt;</pre>
+<p>a nakonec nejvýš 5 nejčastějších slov ve tvaru <code>&lt;poradi&gt;. &lt;slovo&gt; (&lt;pocet&gt;)</code>, seřazených podle počtu sestupně a při shodě abecedně. Slovo je nejdelší úsek písmen, velikost písmen se nerozlišuje (vypisujte malými). Slova se počítají z <b>upravených</b> řádků (po šifrování). Různá slova ukládejte do dynamicky rostoucího pole struktur, text slova alokujte přesně na <code>délka + 1</code> bajtů a na konci vše uvolněte.</p></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 14 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "code": 0}, {"args": ["-x"], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["-n", "-n"], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["-c"], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["-c", "abc"], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["-w", "-c", "1", "-w"], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["-n"], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "Hello world\nthe cat and THE dog\n\n\nCat, cat!\n", "code": 0}, {"args": ["-c", "3"], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "  Khoor   zruog  \nwkh fdw dqg WKH grj\n\n   \nFdw, fdw!\n", "code": 0}, {"args": ["-c", "-29"], "stdin": "Hello, World! xyz ABC\n", "stdout": "Ebiil, Tloia! uvw XYZ\n", "code": 0}, {"args": ["-c", "13", "-n"], "stdin": "   Uryyb    jbeyq   \n", "stdout": "Hello world\n", "code": 0}, {"args": ["-w"], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n---\nLines: 5\nWords: 9\nUnique: 6\n1. cat (3)\n2. the (2)\n3. and (1)\n4. dog (1)\n5. hello (1)\n", "code": 0}, {"args": ["-n", "-c", "-1", "-w"], "stdin": "  Hello   world  \nthe cat and THE dog\n\n   \nCat, cat!\n", "stdout": "Gdkkn vnqkc\nsgd bzs zmc SGD cnf\n\n\nBzs, bzs!\n---\nLines: 5\nWords: 9\nUnique: 6\n1. bzs (3)\n2. sgd (2)\n3. cnf (1)\n4. gdkkn (1)\n5. vnqkc (1)\n", "code": 0}, {"args": ["-w"], "stdin": "", "stdout": "---\nLines: 0\nWords: 0\nUnique: 0\n", "code": 0}, {"args": ["-w", "-n"], "stdin": "  \n state year, PlAce StAte, people, famiLy. \n   thinG   Place,   cAsE,   case   life, \nCHILd, \nsTate.famIly.man.CASewayhANd, \n   \n  \n mAn THIng ProblEM dAy. \n  paRt,  plaCe  woMaN.\n stUdeNt, PRoBlem,  \nlifE,staTeTHiNGThiNghAnD.StuDeNt   \n faMilY, \nwomaN,woRlDFAMILy,\n  ScHoOl  School.  woMAN,\nwAy,grouP,WAylIfethInG.wAy.   \n", "stdout": "\nstate year, PlAce StAte, people, famiLy.\nthinG Place, cAsE, case life,\nCHILd,\nsTate.famIly.man.CASewayhANd,\n\n\nmAn THIng ProblEM dAy.\npaRt, plaCe woMaN.\nstUdeNt, PRoBlem,\nlifE,staTeTHiNGThiNghAnD.StuDeNt\nfaMilY,\nwomaN,woRlDFAMILy,\nScHoOl School. woMAN,\nwAy,grouP,WAylIfethInG.wAy.\n---\nLines: 15\nWords: 38\nUnique: 22\n1. family (3)\n2. place (3)\n3. state (3)\n4. woman (3)\n5. case (2)\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main -x</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main -n -n</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (11)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main -c</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main -c abc</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main -w -c 1 -w</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main -n</code>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Hello world
+the cat and THE dog
+
+
+Cat, cat!
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 07</b> <span class="tname">(test_07)</span></div>
+<code class="cmd">$ ./main -c 3</code>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">  Khoor   zruog  
+wkh fdw dqg WKH grj
+
+   
+Fdw, fdw!
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 08</b> <span class="tname">(test_08)</span></div>
+<code class="cmd">$ ./main -c -29</code>
+<div class="lbl">stdin</div><pre class="io in">Hello, World! xyz ABC
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Ebiil, Tloia! uvw XYZ
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 09</b> <span class="tname">(test_09)</span></div>
+<code class="cmd">$ ./main -c 13 -n</code>
+<div class="lbl">stdin</div><pre class="io in">   Uryyb    jbeyq   
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Hello world
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 10</b> <span class="tname">(test_10)</span></div>
+<code class="cmd">$ ./main -w</code>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+---
+Lines: 5
+Words: 9
+Unique: 6
+1. cat (3)
+2. the (2)
+3. and (1)
+4. dog (1)
+5. hello (1)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 11</b> <span class="tname">(test_11)</span></div>
+<code class="cmd">$ ./main -n -c -1 -w</code>
+<div class="lbl">stdin</div><pre class="io in">  Hello   world  
+the cat and THE dog
+
+   
+Cat, cat!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Gdkkn vnqkc
+sgd bzs zmc SGD cnf
+
+
+Bzs, bzs!
+---
+Lines: 5
+Words: 9
+Unique: 6
+1. bzs (3)
+2. sgd (2)
+3. cnf (1)
+4. gdkkn (1)
+5. vnqkc (1)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 12</b> <span class="tname">(test_12)</span></div>
+<code class="cmd">$ ./main -w</code>
+<div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
+<div class="lbl">stdout</div><pre class="io out">---
+Lines: 0
+Words: 0
+Unique: 0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 13</b> <span class="tname">(test_13)</span></div>
+<code class="cmd">$ ./main -w -n</code>
+<div class="lbl">stdin</div><pre class="io in">  
+ state year, PlAce StAte, people, famiLy. 
+   thinG   Place,   cAsE,   case   life, 
+CHILd, 
+sTate.famIly.man.CASewayhANd, 
+   
+  
+ mAn THIng ProblEM dAy. 
+  paRt,  plaCe  woMaN.
+ stUdeNt, PRoBlem,  
+lifE,staTeTHiNGThiNghAnD.StuDeNt   
+ faMilY, 
+womaN,woRlDFAMILy,
+  ScHoOl  School.  woMAN,
+wAy,grouP,WAylIfethInG.wAy.   
+</pre>
+<div class="lbl">stdout</div><pre class="io out">
+state year, PlAce StAte, people, famiLy.
+thinG Place, cAsE, case life,
+CHILd,
+sTate.famIly.man.CASewayhANd,
+
+
+mAn THIng ProblEM dAy.
+paRt, plaCe woMaN.
+stUdeNt, PRoBlem,
+lifE,staTeTHiNGThiNghAnD.StuDeNt
+faMilY,
+womaN,woRlDFAMILy,
+ScHoOl School. woMAN,
+wAy,grouP,WAylIfethInG.wAy.
+---
+Lines: 15
+Words: 38
+Unique: 22
+1. family (3)
+2. place (3)
+3. state (3)
+4. woman (3)
+5. case (2)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
+<details class="recall"><summary>Nápověda</summary><p>Přepínače zpracuj jedním cyklem přes <code>argv</code>. Když narazíš na <code>-c</code>, zkontroluj, že existuje <code>argv[i + 1]</code>, a posuň <code>i</code> o jedna navíc. Normalizace na místě: dva indexy, čtecí a zapisovací, mezeru zapiš jen tehdy, když už něco je zapsané a předchozí zapsaný znak není mezera. Nakonec usekni případnou mezeru na konci.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/zaverecny-2/text.c" download>text.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;ctype.h&gt;
+
+typedef struct {
+    int normalize;
+    int cipher;
+    int shift;
+    int words;
+} Options;
+
+typedef struct {
+    char *text;
+    int count;
+} Word;
+
+typedef struct {
+    Word *data;
+    int size;
+    int capacity;
+} Dictionary;
+
+int is_number(const char *s) {
+    if (*s == '-') s++;
+    if (*s == '\0') return 0;
+    for (; *s != '\0'; s++) {
+        if (!isdigit((unsigned char) *s)) return 0;
+    }
+    return 1;
+}
+
+/* vrati 1 pri spravnych parametrech */
+int parse_args(int argc, char **argv, Options *o) {
+    o-&gt;normalize = o-&gt;cipher = o-&gt;shift = o-&gt;words = 0;
+    for (int i = 1; i &lt; argc; i++) {
+        if (strcmp(argv[i], "-n") == 0) {
+            if (o-&gt;normalize) return 0;
+            o-&gt;normalize = 1;
+        } else if (strcmp(argv[i], "-w") == 0) {
+            if (o-&gt;words) return 0;
+            o-&gt;words = 1;
+        } else if (strcmp(argv[i], "-c") == 0) {
+            if (o-&gt;cipher || i + 1 &gt;= argc || !is_number(argv[i + 1])) return 0;
+            o-&gt;cipher = 1;
+            o-&gt;shift = atoi(argv[++i]);
+        } else {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* orizne mezery na zacatku a konci a slouci vice mezer do jedne (na miste) */
+void normalize(char *s) {
+    int w = 0;
+    for (int r = 0; s[r] != '\0'; r++) {
+        if (s[r] == ' ' &amp;&amp; (w == 0 || s[w - 1] == ' ')) continue;
+        s[w++] = s[r];
+    }
+    if (w &gt; 0 &amp;&amp; s[w - 1] == ' ') w--;
+    s[w] = '\0';
+}
+
+void caesar(char *s, int shift) {
+    shift = ((shift % 26) + 26) % 26;
+    for (; *s != '\0'; s++) {
+        if (*s &gt;= 'a' &amp;&amp; *s &lt;= 'z') *s = (char) ('a' + (*s - 'a' + shift) % 26);
+        else if (*s &gt;= 'A' &amp;&amp; *s &lt;= 'Z') *s = (char) ('A' + (*s - 'A' + shift) % 26);
+    }
+}
+
+void add_word(Dictionary *d, const char *w) {
+    for (int i = 0; i &lt; d-&gt;size; i++) {
+        if (strcmp(d-&gt;data[i].text, w) == 0) {
+            d-&gt;data[i].count++;
+            return;
+        }
+    }
+    if (d-&gt;size == d-&gt;capacity) {
+        d-&gt;capacity = d-&gt;capacity == 0 ? 8 : d-&gt;capacity * 2;
+        d-&gt;data = (Word *) realloc(d-&gt;data, d-&gt;capacity * sizeof(Word));
+    }
+    d-&gt;data[d-&gt;size].text = (char *) malloc(strlen(w) + 1);
+    strcpy(d-&gt;data[d-&gt;size].text, w);
+    d-&gt;data[d-&gt;size].count = 1;
+    d-&gt;size++;
+}
+
+/* prida slova z radku do slovniku, vrati jejich pocet */
+int count_words(Dictionary *d, const char *line) {
+    char word[101];
+    int len = 0, total = 0;
+    for (int i = 0; ; i++) {
+        if (isalpha((unsigned char) line[i])) {
+            word[len++] = (char) tolower((unsigned char) line[i]);
+        } else {
+            if (len &gt; 0) {
+                word[len] = '\0';
+                add_word(d, word);
+                total++;
+                len = 0;
+            }
+            if (line[i] == '\0') break;
+        }
+    }
+    return total;
+}
+
+int compare(const void *a, const void *b) {
+    const Word *x = (const Word *) a;
+    const Word *y = (const Word *) b;
+    if (x-&gt;count != y-&gt;count) return y-&gt;count - x-&gt;count;
+    return strcmp(x-&gt;text, y-&gt;text);
+}
+
+int main(int argc, char **argv) {
+    Options o;
+    if (!parse_args(argc, argv, &amp;o)) {
+        printf("Wrong parameters\n");
+        return 1;
+    }
+
+    Dictionary d = {NULL, 0, 0};
+    int lines = 0, total = 0;
+    char line[102];
+
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        line[strcspn(line, "\n")] = '\0';
+        if (o.normalize) normalize(line);
+        if (o.cipher) caesar(line, o.shift);
+        printf("%s\n", line);
+        lines++;
+        if (o.words) total += count_words(&amp;d, line);
+    }
+
+    if (o.words) {
+        printf("---\n");
+        printf("Lines: %d\n", lines);
+        printf("Words: %d\n", total);
+        printf("Unique: %d\n", d.size);
+        if (d.size &gt; 0) qsort(d.data, d.size, sizeof(Word), compare);
+        for (int i = 0; i &lt; d.size &amp;&amp; i &lt; 5; i++) {
+            printf("%d. %s (%d)\n", i + 1, d.data[i].text, d.data[i].count);
+        }
+    }
+
+    for (int i = 0; i &lt; d.size; i++) free(d.data[i].text);
+    free(d.data);
+    return 0;
+}
+</pre></details>
+</section>
+</main>
+<script src="../assets/upr.js?v=3"></script>
+<script src="../assets/judge.js?v=3"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

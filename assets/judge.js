@@ -67,6 +67,21 @@
     const status = box.querySelector('.jstatus');
     const res = box.querySelector('.jres');
 
+    const chosen = document.createElement('div');
+    chosen.className = 'side jfiles';
+    input.parentNode.after(chosen);
+    const showFiles = () => {
+      chosen.textContent = input.files.length ? 'Vybráno: ' + [...input.files].map(f => f.name).join(', ') : '';
+    };
+    input.addEventListener('change', showFiles);
+    box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('drag'); });
+    box.addEventListener('dragleave', () => box.classList.remove('drag'));
+    box.addEventListener('drop', e => {
+      e.preventDefault();
+      box.classList.remove('drag');
+      if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; showFiles(); }
+    });
+
     btn.onclick = async () => {
       let files = {};
       if (input.files.length) {

@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Závěrečný test 3: Liga: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=3">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="zaverecny-2.html">← Závěrečný test 2</a> · <a href="../jak-na-test.html">Jak na test</a> · <a href="zaverecny-4.html">Závěrečný test 4 →</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · závěrečný test 3 · jeden program</div>
+<h1>Závěrečný test 3: Liga</h1>
+<p class="lede">Jeden program ze tří částí: načtení a kontrola výsledků, tabulka s řazením a dotazy na týmy a vzájemné zápasy. Jedno zadání, jeden soubor, 10 bodů, 120 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
+<ul>
+<li>Řešení odevzdejte jako jeden soubor s koncovkou <code>.c</code> (případně s vlastními <code>.h</code>). Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
+<li>Žádný řádek na vstupu nebude mít více než <code>100</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
+<li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
+<li>Vstup bude vždy ve formátu popsaném v zadání. Kontrolujte jen chyby, které zadání výslovně jmenuje.</li>
+<li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
+<li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
+<li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
+<li>Na test máte <code>120</code> minut, můžete získat maximálně <code>10</code> bodů. Povolené jsou jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+</ul>
+<p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
+<p><button type="button" id="tstart" class="tbtn" data-min="120">Spustit stopky 120:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<p class="dl"><a class="tbtn" href="zaverecny-3.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
+
+<section class="task" id="u1">
+<h2>Liga <span class="pts">10 b</span></h2>
+<div class="zad"><p>Vytvořte program, který zpracuje výsledky fotbalové ligy a odpovídá na dotazy. Úloha má tři části, testy jsou seřazené podle nich.</p>
+
+<h3>Část 1: načtení zápasů (3 b)</h3>
+<p>Program čte řádky se zápasy, dokud nenarazí na řádek <code>---</code> (nebo konec vstupu). Zápas má tvar <code>domaci,hoste,g1:g2</code>, např. <code>Ostrava,Praha,2:1</code>. Řádky se číslují od 1 včetně prázdných, prázdné řádky se přeskakují.</p>
+<ul>
+<li>Řádek je neplatný, pokud nemá přesně tři části oddělené čárkou, oba týmy jsou stejné, nebo skóre není ve tvaru <code>číslo:číslo</code> (jen číslice). Pro neplatný řádek vypište <code>Line &lt;cislo&gt;: invalid match</code> a pokračujte dalším řádkem.</li>
+<li>Týmy (název alokovaný přesně na <code>délka + 1</code> bajtů a statistiky) i zápasy ukládejte do <b>dynamicky rostoucích polí</b>. Počet týmů ani zápasů dopředu neznáte.</li>
+</ul>
+
+<h3>Část 2: tabulka (3 b)</h3>
+<p>Za řádkem <code>---</code> následují až do konce vstupu dotazy. Dotaz <code>table</code> vypíše tabulku, pro každý tým jeden řádek:</p>
+<pre class="io">printf("%2d. %-12s %2d %2d %2d %2d %3d:%-3d %3d\n", poradi, nazev, zapasy, vyhry, remizy, prohry, dane, obdrzene, body);</pre>
+<p>Výhra je za 3 body, remíza za 1. Týmy seřaďte podle bodů sestupně, pak podle rozdílu skóre sestupně, pak podle počtu daných gólů sestupně, nakonec podle názvu vzestupně.</p>
+
+<h3>Část 3: dotazy na týmy (4 b)</h3>
+<ul>
+<li><code>team &lt;nazev&gt;</code>: vypíše všechny zápasy týmu v pořadí ze vstupu jako <code>&lt;domaci&gt; &lt;g1&gt;:&lt;g2&gt; &lt;hoste&gt;</code> a pak řádek <code>&lt;nazev&gt;: &lt;vyhry&gt;-&lt;remizy&gt;-&lt;prohry&gt;, &lt;body&gt; points</code>.</li>
+<li><code>h2h &lt;A&gt; &lt;B&gt;</code>: vzájemná bilance dvou týmů ze všech jejich zápasů proti sobě (doma i venku): <code>&lt;A&gt; &lt;vyhry A&gt;, &lt;B&gt; &lt;vyhry B&gt;, draws &lt;remizy&gt;</code>.</li>
+<li>Pokud tým v lize není, vypište <code>Unknown team &lt;nazev&gt;</code> (u <code>h2h</code> pro první neznámý tým).</li>
+<li>Jiný dotaz nebo špatný počet parametrů: <code>Unknown command</code>. Prázdné řádky přeskočte.</li>
+</ul>
+<p>Na konci uvolněte všechnu paměť.</p></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 10 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "Ostrava,Praha,2:1\n", "stdout": "", "code": 0}, {"args": [], "stdin": "Brno,Brno,1:0\nA,B\nA,B,1:0,x\nA,B,1-0\nA,B,:1\nA,B,1:\nA,B,a:1\n\nA,B,07:10\n", "stdout": "Line 1: invalid match\nLine 2: invalid match\nLine 3: invalid match\nLine 4: invalid match\nLine 5: invalid match\nLine 6: invalid match\nLine 7: invalid match\n", "code": 0}, {"args": [], "stdin": "Ostrava,Praha,2:1\nBrno,Plzen,0:0\nPraha,Brno,3:0\nPlzen,Ostrava,1:1\nBrno,Brno,1:0\nBrno,Ostrava,2:x\nPlzen\n\nBrno,Ostrava,2:2\nPlzen,Praha,1:0\nPraha,Ostrava,10:2\n---\n", "stdout": "Line 5: invalid match\nLine 6: invalid match\nLine 7: invalid match\n", "code": 0}, {"args": [], "stdin": "Ostrava,Praha,2:1\nBrno,Plzen,0:0\nPraha,Brno,3:0\nPlzen,Ostrava,1:1\nBrno,Brno,1:0\nBrno,Ostrava,2:x\nPlzen\n\nBrno,Ostrava,2:2\nPlzen,Praha,1:0\nPraha,Ostrava,10:2\n---\ntable\n", "stdout": "Line 5: invalid match\nLine 6: invalid match\nLine 7: invalid match\n 1. Praha         4  2  0  2  14:5     6\n 2. Plzen         3  1  2  0   2:1     5\n 3. Ostrava       4  1  2  1   7:14    5\n 4. Brno          3  0  2  1   2:5     2\n", "code": 0}, {"args": [], "stdin": "Zlin,Opava,0:0\nOpava,Zlin,1:1\nKarvina,Brno,2:0\nBrno,Karvina,0:2\n---\ntable\n", "stdout": " 1. Karvina       2  2  0  0   4:0     6\n 2. Opava         2  0  2  0   1:1     2\n 3. Zlin          2  0  2  0   1:1     2\n 4. Brno          2  0  0  2   0:4     0\n", "code": 0}, {"args": [], "stdin": "---\ntable\nteam X\n", "stdout": "Unknown team X\n", "code": 0}, {"args": [], "stdin": "Ostrava,Praha,2:1\nBrno,Plzen,0:0\nPraha,Brno,3:0\nPlzen,Ostrava,1:1\nBrno,Brno,1:0\nBrno,Ostrava,2:x\nPlzen\n\nBrno,Ostrava,2:2\nPlzen,Praha,1:0\nPraha,Ostrava,10:2\n---\nteam Praha\nteam Brno\nteam Zlin\n", "stdout": "Line 5: invalid match\nLine 6: invalid match\nLine 7: invalid match\nOstrava 2:1 Praha\nPraha 3:0 Brno\nPlzen 1:0 Praha\nPraha 10:2 Ostrava\nPraha: 2-0-2, 6 points\nBrno 0:0 Plzen\nPraha 3:0 Brno\nBrno 2:2 Ostrava\nBrno: 0-2-1, 2 points\nUnknown team Zlin\n", "code": 0}, {"args": [], "stdin": "Ostrava,Praha,2:1\nBrno,Plzen,0:0\nPraha,Brno,3:0\nPlzen,Ostrava,1:1\nBrno,Brno,1:0\nBrno,Ostrava,2:x\nPlzen\n\nBrno,Ostrava,2:2\nPlzen,Praha,1:0\nPraha,Ostrava,10:2\n---\nh2h Praha Ostrava\nh2h Ostrava Praha\nh2h Brno Plzen\nh2h Brno Zlin\nh2h Zlin Brno\n", "stdout": "Line 5: invalid match\nLine 6: invalid match\nLine 7: invalid match\nPraha 1, Ostrava 1, draws 0\nOstrava 1, Praha 1, draws 0\nBrno 0, Plzen 0, draws 1\nUnknown team Zlin\nUnknown team Zlin\n", "code": 0}, {"args": [], "stdin": "Ostrava,Praha,2:1\nBrno,Plzen,0:0\nPraha,Brno,3:0\nPlzen,Ostrava,1:1\nBrno,Brno,1:0\nBrno,Ostrava,2:x\nPlzen\n\nBrno,Ostrava,2:2\nPlzen,Praha,1:0\nPraha,Ostrava,10:2\n---\nfoo\nteam\nteam A B\nh2h Praha\ntable x\n\n", "stdout": "Line 5: invalid match\nLine 6: invalid match\nLine 7: invalid match\nUnknown command\nUnknown command\nUnknown command\nUnknown command\nUnknown command\n", "code": 0}, {"args": [], "stdin": "Jablonec,Sigma,1:4\nSlavia,Plzen,3:1\nSlavia,Sigma,2:3\nZlin,Plzen,4:0\nSparta,Zlin,4:0\nPlzen,Liberec,3:1\nLiberec,Jablonec,4:4\nSparta,Slavia,1-0\nBanik,Slavia,0:0\nLiberec,Zlin,2:1\nPlzen,Liberec,2:1\nLiberec,Sparta,2:1\nLiberec,Banik,0:0\nSigma,Zlin,2:2\nPlzen,Liberec,2:0\nSparta,Jablonec,4:0\nSigma,Banik,3:1\nSigma,Zlin,3:1\nSigma,Liberec,3:2\nZlin,Zlin,0:0\nSigma,Slavia,1:2\nPlzen,Liberec,4:1\nJablonec,Sigma,4:0\nBanik,Sigma,3:1\nSparta,Plzen,3:4\nSlavia,Sparta,3:0\nLiberec,Banik,0:0\nSparta,Slavia,0:1\nSigma,Slavia,0:1\nSigma,Jablonec,2:1\n---\ntable\nteam Sparta\nh2h Sparta Slavia\nh2h Banik Zlin\nteam Pardubice\n", "stdout": "Line 8: invalid match\nLine 20: invalid match\n 1. Sigma        11  6  1  4  22:20   19\n 2. Slavia        7  5  1  1  12:5    16\n 3. Plzen         7  5  0  2  16:13   15\n 4. Liberec      10  2  3  5  13:20    9\n 5. Sparta        6  2  0  4  12:10    6\n 6. Banik         5  1  3  1   4:4     6\n 7. Zlin          5  1  1  3   8:11    4\n 8. Jablonec      5  1  1  3  10:14    4\nSparta 4:0 Zlin\nLiberec 2:1 Sparta\nSparta 4:0 Jablonec\nSparta 3:4 Plzen\nSlavia 3:0 Sparta\nSparta 0:1 Slavia\nSparta: 2-0-4, 6 points\nSparta 0, Slavia 2, draws 0\nBanik 0, Zlin 0, draws 0\nUnknown team Pardubice\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Ostrava,Praha,2:1
+</pre>
+<div class="lbl">stdout</div><pre class="io out empty">(empty)</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Brno,Brno,1:0
+A,B
+A,B,1:0,x
+A,B,1-0
+A,B,:1
+A,B,1:
+A,B,a:1
+
+A,B,07:10
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 1: invalid match
+Line 2: invalid match
+Line 3: invalid match
+Line 4: invalid match
+Line 5: invalid match
+Line 6: invalid match
+Line 7: invalid match
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Ostrava,Praha,2:1
+Brno,Plzen,0:0
+Praha,Brno,3:0
+Plzen,Ostrava,1:1
+Brno,Brno,1:0
+Brno,Ostrava,2:x
+Plzen
+
+Brno,Ostrava,2:2
+Plzen,Praha,1:0
+Praha,Ostrava,10:2
+---
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 5: invalid match
+Line 6: invalid match
+Line 7: invalid match
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (7)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Ostrava,Praha,2:1
+Brno,Plzen,0:0
+Praha,Brno,3:0
+Plzen,Ostrava,1:1
+Brno,Brno,1:0
+Brno,Ostrava,2:x
+Plzen
+
+Brno,Ostrava,2:2
+Plzen,Praha,1:0
+Praha,Ostrava,10:2
+---
+table
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 5: invalid match
+Line 6: invalid match
+Line 7: invalid match
+ 1. Praha         4  2  0  2  14:5     6
+ 2. Plzen         3  1  2  0   2:1     5
+ 3. Ostrava       4  1  2  1   7:14    5
+ 4. Brno          3  0  2  1   2:5     2
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Zlin,Opava,0:0
+Opava,Zlin,1:1
+Karvina,Brno,2:0
+Brno,Karvina,0:2
+---
+table
+</pre>
+<div class="lbl">stdout</div><pre class="io out"> 1. Karvina       2  2  0  0   4:0     6
+ 2. Opava         2  0  2  0   1:1     2
+ 3. Zlin          2  0  2  0   1:1     2
+ 4. Brno          2  0  0  2   0:4     0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">---
+table
+team X
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Unknown team X
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Ostrava,Praha,2:1
+Brno,Plzen,0:0
+Praha,Brno,3:0
+Plzen,Ostrava,1:1
+Brno,Brno,1:0
+Brno,Ostrava,2:x
+Plzen
+
+Brno,Ostrava,2:2
+Plzen,Praha,1:0
+Praha,Ostrava,10:2
+---
+team Praha
+team Brno
+team Zlin
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 5: invalid match
+Line 6: invalid match
+Line 7: invalid match
+Ostrava 2:1 Praha
+Praha 3:0 Brno
+Plzen 1:0 Praha
+Praha 10:2 Ostrava
+Praha: 2-0-2, 6 points
+Brno 0:0 Plzen
+Praha 3:0 Brno
+Brno 2:2 Ostrava
+Brno: 0-2-1, 2 points
+Unknown team Zlin
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 07</b> <span class="tname">(test_07)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Ostrava,Praha,2:1
+Brno,Plzen,0:0
+Praha,Brno,3:0
+Plzen,Ostrava,1:1
+Brno,Brno,1:0
+Brno,Ostrava,2:x
+Plzen
+
+Brno,Ostrava,2:2
+Plzen,Praha,1:0
+Praha,Ostrava,10:2
+---
+h2h Praha Ostrava
+h2h Ostrava Praha
+h2h Brno Plzen
+h2h Brno Zlin
+h2h Zlin Brno
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 5: invalid match
+Line 6: invalid match
+Line 7: invalid match
+Praha 1, Ostrava 1, draws 0
+Ostrava 1, Praha 1, draws 0
+Brno 0, Plzen 0, draws 1
+Unknown team Zlin
+Unknown team Zlin
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 08</b> <span class="tname">(test_08)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Ostrava,Praha,2:1
+Brno,Plzen,0:0
+Praha,Brno,3:0
+Plzen,Ostrava,1:1
+Brno,Brno,1:0
+Brno,Ostrava,2:x
+Plzen
+
+Brno,Ostrava,2:2
+Plzen,Praha,1:0
+Praha,Ostrava,10:2
+---
+foo
+team
+team A B
+h2h Praha
+table x
+
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 5: invalid match
+Line 6: invalid match
+Line 7: invalid match
+Unknown command
+Unknown command
+Unknown command
+Unknown command
+Unknown command
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 09</b> <span class="tname">(test_09)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Jablonec,Sigma,1:4
+Slavia,Plzen,3:1
+Slavia,Sigma,2:3
+Zlin,Plzen,4:0
+Sparta,Zlin,4:0
+Plzen,Liberec,3:1
+Liberec,Jablonec,4:4
+Sparta,Slavia,1-0
+Banik,Slavia,0:0
+Liberec,Zlin,2:1
+Plzen,Liberec,2:1
+Liberec,Sparta,2:1
+Liberec,Banik,0:0
+Sigma,Zlin,2:2
+Plzen,Liberec,2:0
+Sparta,Jablonec,4:0
+Sigma,Banik,3:1
+Sigma,Zlin,3:1
+Sigma,Liberec,3:2
+Zlin,Zlin,0:0
+Sigma,Slavia,1:2
+Plzen,Liberec,4:1
+Jablonec,Sigma,4:0
+Banik,Sigma,3:1
+Sparta,Plzen,3:4
+Slavia,Sparta,3:0
+Liberec,Banik,0:0
+Sparta,Slavia,0:1
+Sigma,Slavia,0:1
+Sigma,Jablonec,2:1
+---
+table
+team Sparta
+h2h Sparta Slavia
+h2h Banik Zlin
+team Pardubice
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 8: invalid match
+Line 20: invalid match
+ 1. Sigma        11  6  1  4  22:20   19
+ 2. Slavia        7  5  1  1  12:5    16
+ 3. Plzen         7  5  0  2  16:13   15
+ 4. Liberec      10  2  3  5  13:20    9
+ 5. Sparta        6  2  0  4  12:10    6
+ 6. Banik         5  1  3  1   4:4     6
+ 7. Zlin          5  1  1  3   8:11    4
+ 8. Jablonec      5  1  1  3  10:14    4
+Sparta 4:0 Zlin
+Liberec 2:1 Sparta
+Sparta 4:0 Jablonec
+Sparta 3:4 Plzen
+Slavia 3:0 Sparta
+Sparta 0:1 Slavia
+Sparta: 2-0-4, 6 points
+Sparta 0, Slavia 2, draws 0
+Banik 0, Zlin 0, draws 0
+Unknown team Pardubice
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
+<details class="recall"><summary>Nápověda</summary><p>V zápasech si místo názvů ukládej indexy týmů do pole týmů. Pozor: <code>realloc</code> může pole týmů přesunout, takže si nedrž ukazatele na tým přes volání, které může přidat nový tým, drž si index. Pro tabulku seřaď pole ukazatelů na týmy, ať se indexy v zápasech nerozbijí.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/zaverecny-3/liga.c" download>liga.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;ctype.h&gt;
+
+typedef struct {
+    char *name;
+    int played, wins, draws, losses;
+    int scored, conceded;
+} Team;
+
+typedef struct {
+    int home, away;    /* indexy tymu */
+    int g1, g2;
+} Match;
+
+typedef struct {
+    Team *teams;
+    int team_count, team_cap;
+    Match *matches;
+    int match_count, match_cap;
+} League;
+
+int find_team(const League *l, const char *name) {
+    for (int i = 0; i &lt; l-&gt;team_count; i++) {
+        if (strcmp(l-&gt;teams[i].name, name) == 0) return i;
+    }
+    return -1;
+}
+
+int add_team(League *l, const char *name) {
+    int i = find_team(l, name);
+    if (i &gt;= 0) return i;
+    if (l-&gt;team_count == l-&gt;team_cap) {
+        l-&gt;team_cap = l-&gt;team_cap == 0 ? 4 : l-&gt;team_cap * 2;
+        l-&gt;teams = (Team *) realloc(l-&gt;teams, l-&gt;team_cap * sizeof(Team));
+    }
+    Team *t = &amp;l-&gt;teams[l-&gt;team_count];
+    memset(t, 0, sizeof(Team));
+    t-&gt;name = (char *) malloc(strlen(name) + 1);
+    strcpy(t-&gt;name, name);
+    return l-&gt;team_count++;
+}
+
+void update(Team *t, int scored, int conceded) {
+    t-&gt;played++;
+    t-&gt;scored += scored;
+    t-&gt;conceded += conceded;
+    if (scored &gt; conceded) t-&gt;wins++;
+    else if (scored == conceded) t-&gt;draws++;
+    else t-&gt;losses++;
+}
+
+int is_digits(const char *s) {
+    if (*s == '\0') return 0;
+    for (; *s != '\0'; s++) {
+        if (!isdigit((unsigned char) *s)) return 0;
+    }
+    return 1;
+}
+
+/* zpracuje radek "domaci,hoste,g1:g2"; vrati 0, pokud je neplatny */
+int add_match(League *l, char *line) {
+    char *home = strtok(line, ",");
+    char *away = strtok(NULL, ",");
+    char *score = strtok(NULL, ",");
+    if (home == NULL || away == NULL || score == NULL || strtok(NULL, ",") != NULL) return 0;
+    if (strcmp(home, away) == 0) return 0;
+    char *colon = strchr(score, ':');
+    if (colon == NULL) return 0;
+    *colon = '\0';
+    if (!is_digits(score) || !is_digits(colon + 1)) return 0;
+
+    int g1 = atoi(score), g2 = atoi(colon + 1);
+    int h = add_team(l, home);
+    int a = add_team(l, away);
+    update(&amp;l-&gt;teams[h], g1, g2);
+    update(&amp;l-&gt;teams[a], g2, g1);
+
+    if (l-&gt;match_count == l-&gt;match_cap) {
+        l-&gt;match_cap = l-&gt;match_cap == 0 ? 4 : l-&gt;match_cap * 2;
+        l-&gt;matches = (Match *) realloc(l-&gt;matches, l-&gt;match_cap * sizeof(Match));
+    }
+    Match m = {h, a, g1, g2};
+    l-&gt;matches[l-&gt;match_count++] = m;
+    return 1;
+}
+
+int points(const Team *t) {
+    return 3 * t-&gt;wins + t-&gt;draws;
+}
+
+int compare(const void *a, const void *b) {
+    const Team *x = *(const Team **) a;
+    const Team *y = *(const Team **) b;
+    if (points(x) != points(y)) return points(y) - points(x);
+    int dx = x-&gt;scored - x-&gt;conceded, dy = y-&gt;scored - y-&gt;conceded;
+    if (dx != dy) return dy - dx;
+    if (x-&gt;scored != y-&gt;scored) return y-&gt;scored - x-&gt;scored;
+    return strcmp(x-&gt;name, y-&gt;name);
+}
+
+void print_table(const League *l) {
+    const Team **order = (const Team **) malloc((l-&gt;team_count + 1) * sizeof(Team *));
+    for (int i = 0; i &lt; l-&gt;team_count; i++) order[i] = &amp;l-&gt;teams[i];
+    qsort(order, l-&gt;team_count, sizeof(Team *), compare);
+    for (int i = 0; i &lt; l-&gt;team_count; i++) {
+        const Team *t = order[i];
+        printf("%2d. %-12s %2d %2d %2d %2d %3d:%-3d %3d\n", i + 1, t-&gt;name, t-&gt;played,
+               t-&gt;wins, t-&gt;draws, t-&gt;losses, t-&gt;scored, t-&gt;conceded, points(t));
+    }
+    free(order);
+}
+
+void print_team(const League *l, const char *name) {
+    int idx = find_team(l, name);
+    if (idx &lt; 0) {
+        printf("Unknown team %s\n", name);
+        return;
+    }
+    for (int i = 0; i &lt; l-&gt;match_count; i++) {
+        const Match *m = &amp;l-&gt;matches[i];
+        if (m-&gt;home == idx || m-&gt;away == idx) {
+            printf("%s %d:%d %s\n", l-&gt;teams[m-&gt;home].name, m-&gt;g1, m-&gt;g2, l-&gt;teams[m-&gt;away].name);
+        }
+    }
+    const Team *t = &amp;l-&gt;teams[idx];
+    printf("%s: %d-%d-%d, %d points\n", t-&gt;name, t-&gt;wins, t-&gt;draws, t-&gt;losses, points(t));
+}
+
+void print_h2h(const League *l, const char *a, const char *b) {
+    int x = find_team(l, a), y = find_team(l, b);
+    if (x &lt; 0 || y &lt; 0) {
+        printf("Unknown team %s\n", x &lt; 0 ? a : b);
+        return;
+    }
+    int wa = 0, wb = 0, d = 0;
+    for (int i = 0; i &lt; l-&gt;match_count; i++) {
+        const Match *m = &amp;l-&gt;matches[i];
+        int ga, gb;
+        if (m-&gt;home == x &amp;&amp; m-&gt;away == y) { ga = m-&gt;g1; gb = m-&gt;g2; }
+        else if (m-&gt;home == y &amp;&amp; m-&gt;away == x) { ga = m-&gt;g2; gb = m-&gt;g1; }
+        else continue;
+        if (ga &gt; gb) wa++;
+        else if (ga &lt; gb) wb++;
+        else d++;
+    }
+    printf("%s %d, %s %d, draws %d\n", a, wa, b, wb, d);
+}
+
+int main(void) {
+    League l = {NULL, 0, 0, NULL, 0, 0};
+    char line[102];
+    int number = 0;
+
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        number++;
+        line[strcspn(line, "\n")] = '\0';
+        if (strcmp(line, "---") == 0) break;
+        if (line[0] == '\0') continue;
+        if (!add_match(&amp;l, line)) printf("Line %d: invalid match\n", number);
+    }
+
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        line[strcspn(line, "\n")] = '\0';
+        char *cmd = strtok(line, " ");
+        if (cmd == NULL) continue;
+        char *a = strtok(NULL, " ");
+        char *b = strtok(NULL, " ");
+        if (strcmp(cmd, "table") == 0 &amp;&amp; a == NULL) print_table(&amp;l);
+        else if (strcmp(cmd, "team") == 0 &amp;&amp; a != NULL &amp;&amp; b == NULL) print_team(&amp;l, a);
+        else if (strcmp(cmd, "h2h") == 0 &amp;&amp; b != NULL &amp;&amp; strtok(NULL, " ") == NULL) print_h2h(&amp;l, a, b);
+        else printf("Unknown command\n");
+    }
+
+    for (int i = 0; i &lt; l.team_count; i++) free(l.teams[i].name);
+    free(l.teams);
+    free(l.matches);
+    return 0;
+}
+</pre></details>
+</section>
+</main>
+<script src="../assets/upr.js?v=3"></script>
+<script src="../assets/judge.js?v=3"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

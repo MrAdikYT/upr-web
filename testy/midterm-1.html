@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Velký test 1: Slovník: UPR</title>
-<link rel="stylesheet" href="../assets/course.css?v=2">
+<title>Cvičný midterm 1: Slovník: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=3">
 </head>
 <body>
 <nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
 <main>
-<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="../jak-na-test.html">Jak na test</a> · <a href="velky-2.html">Velký test 2 →</a></nav>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="../jak-na-test.html">Jak na test</a> · <a href="midterm-2.html">Cvičný midterm 2 →</a></nav>
 
 <header class="lesson">
-<div class="kicker">UPR · velký test 1 · jedna úloha</div>
-<h1>Velký test 1: Slovník</h1>
-<p class="lede">Jedna úloha jako na midtermu: načtení textu, rozdělení na slova, dynamicky rostoucí pole struktur a zpracování dotazů. Jedna úloha, 10 bodů, 90 minut.</p>
+<div class="kicker">UPR · cvičný midterm 1</div>
+<h1>Cvičný midterm 1: Slovník</h1>
+<p class="lede">Jedna úloha jako na midtermu: načtení textu, rozdělení na slova, dynamicky rostoucí pole struktur a zpracování dotazů. 10 bodů, 90 minut.</p>
 </header>
 
 <div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
 <ul>
-<li>Řešení odevzdejte jako jeden soubor s koncovkou <code>.c</code>. Musí jít přeložit překladačem GCC na Linuxu. Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Řešení odevzdejte jako jeden soubor s koncovkou <code>.c</code> (případně s vlastními <code>.h</code>). Musí jít přeložit překladačem GCC na Linuxu.</li>
 <li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
 <li>Žádný řádek na vstupu nebude mít více než <code>70</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
 <li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
@@ -27,12 +27,12 @@
 <li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
 <li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
 <li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
-<li>Na test máte <code>90</code> minut, můžete získat maximálně <code>10</code> bodů. Povolená je jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+<li>Na test máte <code>90</code> minut, můžete získat maximálně <code>10</code> bodů. Povolené jsou jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
 </ul>
 <p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
 <p><button type="button" id="tstart" class="tbtn" data-min="90">Spustit stopky 90:00</button> <span id="tclock" class="tclock"></span></p></div>
 
-<p class="dl"><a class="tbtn" href="velky-1.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
+<p class="dl"><a class="tbtn" href="midterm-1.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
 
 <section class="task" id="u1">
 <h2>Slovník <span class="pts">10 b</span></h2>
@@ -56,7 +56,7 @@
 <p>Po zpracování všech dotazů vypište <code>Unique words: &lt;počet různých slov&gt;</code> a <code>Total words: &lt;počet všech slov v textu&gt;</code>. Na konci uvolněte všechnu paměť.</p></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
-<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 6 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 6 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
 <div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
 <textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
 <button type="button" class="tbtn jrun">Spustit testy</button>
@@ -235,9 +235,9 @@ Total words: 76
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div></details>
-<details class="recall"><summary>Nápověda</summary><p>Řádek s <code>---</code> porovnej až po odstranění <code>'\\n'</code>. Slova z řádku vyber procházením znaků: písmena přidávej do pomocného pole <code>word</code>, a když přijde nepísmeno (nebo konec řádku), slovo ukonči <code>'\\0'</code> a přidej. Pro prefix se hodí <code>strncmp(slovo, p, strlen(p))</code>. Dotaz rozděl přes <code>strtok</code> a zkontroluj, jestli je třetí část <code>NULL</code>.</p></details>
+<details class="recall"><summary>Nápověda</summary><p>Řádek s <code>---</code> porovnej až po odstranění <code>'\n'</code>. Slova z řádku vyber procházením znaků: písmena přidávej do pomocného pole <code>word</code>, a když přijde nepísmeno (nebo konec řádku), slovo ukonči <code>'\0'</code> a přidej. Pro prefix se hodí <code>strncmp(slovo, p, strlen(p))</code>. Dotaz rozděl přes <code>strtok</code> a zkontroluj, jestli je třetí část <code>NULL</code>.</p></details>
 <details class="recall sol"><summary>Referenční řešení</summary>
-<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/velky-1/slova.c" download>slova.c</a></p>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/midterm-1/slova.c" download>slova.c</a></p>
 <pre class="code">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;string.h&gt;
@@ -359,8 +359,8 @@ int main(void) {
 </pre></details>
 </section>
 </main>
-<script src="../assets/upr.js?v=2"></script>
-<script src="../assets/judge.js?v=2"></script>
+<script src="../assets/upr.js?v=3"></script>
+<script src="../assets/judge.js?v=3"></script>
 <script src="/report.js?v=3" defer></script>
 </body>
 </html>

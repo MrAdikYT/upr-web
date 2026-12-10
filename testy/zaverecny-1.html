@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Závěrečný test 1: E-shop: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=3">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="../jak-na-test.html">Jak na test</a> · <a href="zaverecny-2.html">Závěrečný test 2 →</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · závěrečný test 1 · jeden program</div>
+<h1>Závěrečný test 1: E-shop</h1>
+<p class="lede">Jeden program ze tří částí: načtení a kontrola záznamů do struktur, souhrn po kategoriích a výpis jako HTML tabulka. Jedno zadání, jeden soubor, 10 bodů, 120 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
+<ul>
+<li>Řešení odevzdejte jako jeden soubor s koncovkou <code>.c</code> (případně s vlastními <code>.h</code>). Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
+<li>Žádný řádek na vstupu nebude mít více než <code>100</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
+<li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
+<li>Vstup bude vždy ve formátu popsaném v zadání. Kontrolujte jen chyby, které zadání výslovně jmenuje.</li>
+<li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
+<li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
+<li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
+<li>Na test máte <code>120</code> minut, můžete získat maximálně <code>10</code> bodů. Povolené jsou jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+</ul>
+<p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
+<p><button type="button" id="tstart" class="tbtn" data-min="120">Spustit stopky 120:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<p class="dl"><a class="tbtn" href="zaverecny-1.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
+
+<section class="task" id="u1">
+<h2>E-shop <span class="pts">10 b</span></h2>
+<div class="zad"><p>Vytvořte program pro sklad e-shopu, který načte seznam produktů a podle parametru příkazové řádky vypíše jeden z výstupů. Úloha má tři části, které na sebe navazují. Testy jsou seřazené podle částí, takže i program, který zvládne jen části 1 a 2, některé testy splní.</p>
+
+<h3>Část 1: parametry a načtení (3 b)</h3>
+<p>Program se spouští jedním z těchto způsobů:</p>
+<pre class="io">./main summary
+./main category &lt;nazev&gt;
+./main top &lt;k&gt;</pre>
+<p>Pokud parametry neodpovídají ani jednomu tvaru (chybí, přebývají, neznámý režim, <code>k</code> není kladné číslo), vypište <code>Wrong parameters</code> a ukončete program s kódem <code>1</code>.</p>
+<p>Na prvním řádku vstupu je počet záznamů <code>n</code>, pak <code>n</code> řádků ve tvaru <code>id;nazev;kategorie;cena;kusy</code>, např. <code>4;monitor;periferie;5490;7</code>. <code>id</code>, cena (v Kč) a počet kusů jsou celá čísla, název a kategorie obsahují jen malá písmena.</p>
+<ul>
+<li>Záznam je neplatný, pokud nemá přesně 5 částí, je prázdný název nebo kategorie, nebo je cena či počet kusů záporný. Pro neplatný záznam vypište hned při načítání <code>Line &lt;i&gt;: invalid record</code> (kde <code>i</code> je pořadí záznamu od 1, první řádek s <code>n</code> se nepočítá) a záznam přeskočte.</li>
+<li>Platné záznamy uložte do pole struktur v dynamické paměti. Název a kategorii alokujte přesně na <code>délka + 1</code> bajtů. VLA jsou zakázaná.</li>
+</ul>
+
+<h3>Část 2: <code>summary</code> a <code>category</code> (3 b)</h3>
+<p><b>summary</b>: pro každou kategorii (v pořadí, v jakém se kategorie poprvé objevila na vstupu) vypište</p>
+<pre class="io">&lt;kategorie&gt;: &lt;pocet produktu&gt; products, &lt;soucet kusu&gt; pcs, value &lt;hodnota&gt;</pre>
+<p>kde hodnota je součet <code>cena * kusy</code> všech produktů kategorie. Nakonec vypište <code>Total value: &lt;hodnota všech produktů&gt;</code>. Všechny hodnoty (value) vypisujte s podtržítkem mezi trojicemi číslic, např. <code>182_850</code> nebo <code>1_000_000</code>.</p>
+<p><b>category &lt;nazev&gt;</b>: vypište produkty dané kategorie seřazené podle názvu (při shodě podle <code>id</code>), každý jako <code>&lt;id&gt; &lt;nazev&gt; &lt;cena&gt; (&lt;kusy&gt; pcs)</code>, nebo <code>&lt;id&gt; &lt;nazev&gt; &lt;cena&gt; (sold out)</code>, když je počet kusů 0. Pokud kategorie nemá žádný produkt, vypište <code>No products</code>.</p>
+
+<h3>Část 3: <code>top &lt;k&gt;</code> jako HTML (4 b)</h3>
+<p>Vypište <code>k</code> produktů s největší hodnotou <code>cena * kusy</code> (při shodě menší <code>id</code> dřív). Pokud je produktů méně než <code>k</code>, vypište všechny. Výstup je HTML tabulka přesně v tomto tvaru (<code>&lt;td&gt;</code> je odsazené tabulátorem, hodnota opět s podtržítky):</p>
+<pre class="io">&lt;table&gt;
+&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;6&lt;/td&gt;
+	&lt;td&gt;tablet&lt;/td&gt;
+	&lt;td&gt;107_880&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/table&gt;</pre>
+<p>Na konci programu uvolněte všechnu alokovanou paměť.</p></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 15 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": ["summary"], "stdin": "3\n1;mys;periferie;390;25\n2;klavesnice;periferie;1290;4\n3;kabel;kabely;99;100\n", "stdout": "periferie: 2 products, 29 pcs, value 14_910\nkabely: 1 products, 100 pcs, value 9_900\nTotal value: 24_810\n", "code": 0}, {"args": [], "stdin": "1\n1;a;b;1;1\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["top", "0"], "stdin": "1\n1;a;b;1;1\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["category"], "stdin": "", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["summary", "x"], "stdin": "", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["summary"], "stdin": "6\n1;mys;periferie;390;25\n2;notebook;pocitace;24990;3\n3;klavesnice;periferie;1290;0\n4;monitor;periferie;5490;7\nbroken line\n6;tablet;pocitace;8990;12\n", "stdout": "Line 5: invalid record\nperiferie: 3 products, 32 pcs, value 48_180\npocitace: 2 products, 15 pcs, value 182_850\nTotal value: 231_030\n", "code": 0}, {"args": ["summary"], "stdin": "2\n1;zlato;sperky;999999;1001\n2;stribro;sperky;0;5\n", "stdout": "sperky: 2 products, 1006 pcs, value 1_000_998_999\nTotal value: 1_000_998_999\n", "code": 0}, {"args": ["category", "periferie"], "stdin": "6\n1;mys;periferie;390;25\n2;notebook;pocitace;24990;3\n3;klavesnice;periferie;1290;0\n4;monitor;periferie;5490;7\nbroken line\n6;tablet;pocitace;8990;12\n", "stdout": "Line 5: invalid record\n3 klavesnice 1290 (sold out)\n4 monitor 5490 (7 pcs)\n1 mys 390 (25 pcs)\n", "code": 0}, {"args": ["category", "hry"], "stdin": "6\n1;mys;periferie;390;25\n2;notebook;pocitace;24990;3\n3;klavesnice;periferie;1290;0\n4;monitor;periferie;5490;7\nbroken line\n6;tablet;pocitace;8990;12\n", "stdout": "Line 5: invalid record\nNo products\n", "code": 0}, {"args": ["category", "periferie"], "stdin": "4\n9;mys;periferie;100;0\n3;mys;periferie;200;1\n5;klavesnice;periferie;50;2\n1;;periferie;10;1\n", "stdout": "Line 4: invalid record\n5 klavesnice 50 (2 pcs)\n3 mys 200 (1 pcs)\n9 mys 100 (sold out)\n", "code": 0}, {"args": ["top", "3"], "stdin": "6\n1;mys;periferie;390;25\n2;notebook;pocitace;24990;3\n3;klavesnice;periferie;1290;0\n4;monitor;periferie;5490;7\nbroken line\n6;tablet;pocitace;8990;12\n", "stdout": "Line 5: invalid record\n<table>\n<tr><th>ID<\/th><th>Name<\/th><th>Value<\/th><\/tr>\n<tr>\n\t<td>6<\/td>\n\t<td>tablet<\/td>\n\t<td>107_880<\/td>\n<\/tr>\n<tr>\n\t<td>2<\/td>\n\t<td>notebook<\/td>\n\t<td>74_970<\/td>\n<\/tr>\n<tr>\n\t<td>4<\/td>\n\t<td>monitor<\/td>\n\t<td>38_430<\/td>\n<\/tr>\n<\/table>\n", "code": 0}, {"args": ["top", "10"], "stdin": "2\n5;a;x;10;10\n2;b;x;100;1\n", "stdout": "<table>\n<tr><th>ID<\/th><th>Name<\/th><th>Value<\/th><\/tr>\n<tr>\n\t<td>2<\/td>\n\t<td>b<\/td>\n\t<td>100<\/td>\n<\/tr>\n<tr>\n\t<td>5<\/td>\n\t<td>a<\/td>\n\t<td>100<\/td>\n<\/tr>\n<\/table>\n", "code": 0}, {"args": ["summary"], "stdin": "20\n1;sluchatka;audio;5908;0\n2;kabel;kabely;23938;0\n3;webkamera;pocitace;13866;0\n4;skener;kabely;26995;0\n5;adapter;pocitace;27901;291\nx;y\n7;router;periferie;8877;0\n8;ssd;audio;2698;0\n9;mys;kabely;4281;0\n10;webkamera;audio;5870;0\nx;y\n12;adapter;hry;2709;0\n13;hub;periferie;12536;0\n14;sluchatka;periferie;21035;109\n15;router;pocitace;11643;356\n16;repro;audio;25574;0\n17;router;periferie;3211;0\n18;repro;hry;4818;107\n19;skener;pocitace;27775;0\n20;ssd;pocitace;22277;38\n", "stdout": "Line 6: invalid record\nLine 11: invalid record\naudio: 4 products, 0 pcs, value 0\nkabely: 3 products, 0 pcs, value 0\npocitace: 5 products, 685 pcs, value 13_110_625\nperiferie: 4 products, 109 pcs, value 2_292_815\nhry: 2 products, 107 pcs, value 515_526\nTotal value: 15_918_966\n", "code": 0}, {"args": ["category", "audio"], "stdin": "20\n1;sluchatka;audio;5908;0\n2;kabel;kabely;23938;0\n3;webkamera;pocitace;13866;0\n4;skener;kabely;26995;0\n5;adapter;pocitace;27901;291\nx;y\n7;router;periferie;8877;0\n8;ssd;audio;2698;0\n9;mys;kabely;4281;0\n10;webkamera;audio;5870;0\nx;y\n12;adapter;hry;2709;0\n13;hub;periferie;12536;0\n14;sluchatka;periferie;21035;109\n15;router;pocitace;11643;356\n16;repro;audio;25574;0\n17;router;periferie;3211;0\n18;repro;hry;4818;107\n19;skener;pocitace;27775;0\n20;ssd;pocitace;22277;38\n", "stdout": "Line 6: invalid record\nLine 11: invalid record\n16 repro 25574 (sold out)\n1 sluchatka 5908 (sold out)\n8 ssd 2698 (sold out)\n10 webkamera 5870 (sold out)\n", "code": 0}, {"args": ["top", "5"], "stdin": "20\n1;sluchatka;audio;5908;0\n2;kabel;kabely;23938;0\n3;webkamera;pocitace;13866;0\n4;skener;kabely;26995;0\n5;adapter;pocitace;27901;291\nx;y\n7;router;periferie;8877;0\n8;ssd;audio;2698;0\n9;mys;kabely;4281;0\n10;webkamera;audio;5870;0\nx;y\n12;adapter;hry;2709;0\n13;hub;periferie;12536;0\n14;sluchatka;periferie;21035;109\n15;router;pocitace;11643;356\n16;repro;audio;25574;0\n17;router;periferie;3211;0\n18;repro;hry;4818;107\n19;skener;pocitace;27775;0\n20;ssd;pocitace;22277;38\n", "stdout": "Line 6: invalid record\nLine 11: invalid record\n<table>\n<tr><th>ID<\/th><th>Name<\/th><th>Value<\/th><\/tr>\n<tr>\n\t<td>5<\/td>\n\t<td>adapter<\/td>\n\t<td>8_119_191<\/td>\n<\/tr>\n<tr>\n\t<td>15<\/td>\n\t<td>router<\/td>\n\t<td>4_144_908<\/td>\n<\/tr>\n<tr>\n\t<td>14<\/td>\n\t<td>sluchatka<\/td>\n\t<td>2_292_815<\/td>\n<\/tr>\n<tr>\n\t<td>20<\/td>\n\t<td>ssd<\/td>\n\t<td>846_526<\/td>\n<\/tr>\n<tr>\n\t<td>18<\/td>\n\t<td>repro<\/td>\n\t<td>515_526<\/td>\n<\/tr>\n<\/table>\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main summary</code>
+<div class="lbl">stdin</div><pre class="io in">3
+1;mys;periferie;390;25
+2;klavesnice;periferie;1290;4
+3;kabel;kabely;99;100
+</pre>
+<div class="lbl">stdout</div><pre class="io out">periferie: 2 products, 29 pcs, value 14_910
+kabely: 1 products, 100 pcs, value 9_900
+Total value: 24_810
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in">1
+1;a;b;1;1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main top 0</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in">1
+1;a;b;1;1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (12)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main category</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main summary x</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main summary</code>
+<div class="lbl">stdin</div><pre class="io in">6
+1;mys;periferie;390;25
+2;notebook;pocitace;24990;3
+3;klavesnice;periferie;1290;0
+4;monitor;periferie;5490;7
+broken line
+6;tablet;pocitace;8990;12
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 5: invalid record
+periferie: 3 products, 32 pcs, value 48_180
+pocitace: 2 products, 15 pcs, value 182_850
+Total value: 231_030
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main summary</code>
+<div class="lbl">stdin</div><pre class="io in">2
+1;zlato;sperky;999999;1001
+2;stribro;sperky;0;5
+</pre>
+<div class="lbl">stdout</div><pre class="io out">sperky: 2 products, 1006 pcs, value 1_000_998_999
+Total value: 1_000_998_999
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 07</b> <span class="tname">(test_07)</span></div>
+<code class="cmd">$ ./main category periferie</code>
+<div class="lbl">stdin</div><pre class="io in">6
+1;mys;periferie;390;25
+2;notebook;pocitace;24990;3
+3;klavesnice;periferie;1290;0
+4;monitor;periferie;5490;7
+broken line
+6;tablet;pocitace;8990;12
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 5: invalid record
+3 klavesnice 1290 (sold out)
+4 monitor 5490 (7 pcs)
+1 mys 390 (25 pcs)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 08</b> <span class="tname">(test_08)</span></div>
+<code class="cmd">$ ./main category hry</code>
+<div class="lbl">stdin</div><pre class="io in">6
+1;mys;periferie;390;25
+2;notebook;pocitace;24990;3
+3;klavesnice;periferie;1290;0
+4;monitor;periferie;5490;7
+broken line
+6;tablet;pocitace;8990;12
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 5: invalid record
+No products
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 09</b> <span class="tname">(test_09)</span></div>
+<code class="cmd">$ ./main category periferie</code>
+<div class="lbl">stdin</div><pre class="io in">4
+9;mys;periferie;100;0
+3;mys;periferie;200;1
+5;klavesnice;periferie;50;2
+1;;periferie;10;1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 4: invalid record
+5 klavesnice 50 (2 pcs)
+3 mys 200 (1 pcs)
+9 mys 100 (sold out)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 10</b> <span class="tname">(test_10)</span></div>
+<code class="cmd">$ ./main top 3</code>
+<div class="lbl">stdin</div><pre class="io in">6
+1;mys;periferie;390;25
+2;notebook;pocitace;24990;3
+3;klavesnice;periferie;1290;0
+4;monitor;periferie;5490;7
+broken line
+6;tablet;pocitace;8990;12
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 5: invalid record
+&lt;table&gt;
+&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;6&lt;/td&gt;
+	&lt;td&gt;tablet&lt;/td&gt;
+	&lt;td&gt;107_880&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;2&lt;/td&gt;
+	&lt;td&gt;notebook&lt;/td&gt;
+	&lt;td&gt;74_970&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;4&lt;/td&gt;
+	&lt;td&gt;monitor&lt;/td&gt;
+	&lt;td&gt;38_430&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/table&gt;
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 11</b> <span class="tname">(test_11)</span></div>
+<code class="cmd">$ ./main top 10</code>
+<div class="lbl">stdin</div><pre class="io in">2
+5;a;x;10;10
+2;b;x;100;1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">&lt;table&gt;
+&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;2&lt;/td&gt;
+	&lt;td&gt;b&lt;/td&gt;
+	&lt;td&gt;100&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;5&lt;/td&gt;
+	&lt;td&gt;a&lt;/td&gt;
+	&lt;td&gt;100&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/table&gt;
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 12</b> <span class="tname">(test_12)</span></div>
+<code class="cmd">$ ./main summary</code>
+<div class="lbl">stdin</div><pre class="io in">20
+1;sluchatka;audio;5908;0
+2;kabel;kabely;23938;0
+3;webkamera;pocitace;13866;0
+4;skener;kabely;26995;0
+5;adapter;pocitace;27901;291
+x;y
+7;router;periferie;8877;0
+8;ssd;audio;2698;0
+9;mys;kabely;4281;0
+10;webkamera;audio;5870;0
+x;y
+12;adapter;hry;2709;0
+13;hub;periferie;12536;0
+14;sluchatka;periferie;21035;109
+15;router;pocitace;11643;356
+16;repro;audio;25574;0
+17;router;periferie;3211;0
+18;repro;hry;4818;107
+19;skener;pocitace;27775;0
+20;ssd;pocitace;22277;38
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 6: invalid record
+Line 11: invalid record
+audio: 4 products, 0 pcs, value 0
+kabely: 3 products, 0 pcs, value 0
+pocitace: 5 products, 685 pcs, value 13_110_625
+periferie: 4 products, 109 pcs, value 2_292_815
+hry: 2 products, 107 pcs, value 515_526
+Total value: 15_918_966
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 13</b> <span class="tname">(test_13)</span></div>
+<code class="cmd">$ ./main category audio</code>
+<div class="lbl">stdin</div><pre class="io in">20
+1;sluchatka;audio;5908;0
+2;kabel;kabely;23938;0
+3;webkamera;pocitace;13866;0
+4;skener;kabely;26995;0
+5;adapter;pocitace;27901;291
+x;y
+7;router;periferie;8877;0
+8;ssd;audio;2698;0
+9;mys;kabely;4281;0
+10;webkamera;audio;5870;0
+x;y
+12;adapter;hry;2709;0
+13;hub;periferie;12536;0
+14;sluchatka;periferie;21035;109
+15;router;pocitace;11643;356
+16;repro;audio;25574;0
+17;router;periferie;3211;0
+18;repro;hry;4818;107
+19;skener;pocitace;27775;0
+20;ssd;pocitace;22277;38
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 6: invalid record
+Line 11: invalid record
+16 repro 25574 (sold out)
+1 sluchatka 5908 (sold out)
+8 ssd 2698 (sold out)
+10 webkamera 5870 (sold out)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 14</b> <span class="tname">(test_14)</span></div>
+<code class="cmd">$ ./main top 5</code>
+<div class="lbl">stdin</div><pre class="io in">20
+1;sluchatka;audio;5908;0
+2;kabel;kabely;23938;0
+3;webkamera;pocitace;13866;0
+4;skener;kabely;26995;0
+5;adapter;pocitace;27901;291
+x;y
+7;router;periferie;8877;0
+8;ssd;audio;2698;0
+9;mys;kabely;4281;0
+10;webkamera;audio;5870;0
+x;y
+12;adapter;hry;2709;0
+13;hub;periferie;12536;0
+14;sluchatka;periferie;21035;109
+15;router;pocitace;11643;356
+16;repro;audio;25574;0
+17;router;periferie;3211;0
+18;repro;hry;4818;107
+19;skener;pocitace;27775;0
+20;ssd;pocitace;22277;38
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Line 6: invalid record
+Line 11: invalid record
+&lt;table&gt;
+&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;5&lt;/td&gt;
+	&lt;td&gt;adapter&lt;/td&gt;
+	&lt;td&gt;8_119_191&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;15&lt;/td&gt;
+	&lt;td&gt;router&lt;/td&gt;
+	&lt;td&gt;4_144_908&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;14&lt;/td&gt;
+	&lt;td&gt;sluchatka&lt;/td&gt;
+	&lt;td&gt;2_292_815&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;20&lt;/td&gt;
+	&lt;td&gt;ssd&lt;/td&gt;
+	&lt;td&gt;846_526&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+	&lt;td&gt;18&lt;/td&gt;
+	&lt;td&gt;repro&lt;/td&gt;
+	&lt;td&gt;515_526&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/table&gt;
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
+<details class="recall"><summary>Nápověda</summary><p>Řádek nerozděluj přes <code>strtok</code>: ten přeskakuje prázdné části (<code>1;;audio</code>), takže by nepoznal prázdný název. Napiš si vlastní funkci, která projde řádek a na místě každého <code>;</code> vloží <code>'\0'</code>. Čísla s podtržítky vypíšeš rekurzivně: nejdřív <code>n / 1000</code>, pak <code>_%03lld</code> pro <code>n % 1000</code>. Na řazení se hodí <code>qsort</code> nad polem ukazatelů na produkty, původní pole pak zůstane beze změny.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/zaverecny-1/eshop.c" download>eshop.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    int id;
+    char *name;
+    char *category;
+    int price;
+    int stock;
+} Product;
+
+typedef struct {
+    Product *data;
+    int size;
+} Catalog;
+
+/* zkopiruje retezec do nove alokovane pameti presne na delku + 1 */
+char *copy_string(const char *s) {
+    char *r = (char *) malloc(strlen(s) + 1);
+    strcpy(r, s);
+    return r;
+}
+
+/* vypise cislo s podtrzitky mezi trojicemi cislic, napr. 1_234_567 */
+void print_number(long long n) {
+    if (n &lt; 0) {
+        putchar('-');
+        n = -n;
+    }
+    if (n &gt;= 1000) {
+        print_number(n / 1000);
+        printf("_%03lld", n % 1000);
+    } else {
+        printf("%lld", n);
+    }
+}
+
+/* rozdeli radek podle ';' do pole parts, vrati pocet casti */
+int split(char *line, char **parts, int max) {
+    int count = 0;
+    char *start = line;
+    for (char *p = line; ; p++) {
+        if (*p == ';' || *p == '\0') {
+            int end = *p == '\0';
+            *p = '\0';
+            if (count &lt; max) parts[count] = start;
+            count++;
+            if (end) break;
+            start = p + 1;
+        }
+    }
+    return count;
+}
+
+int load(Catalog *c) {
+    char line[102];
+    if (fgets(line, sizeof(line), stdin) == NULL) return 0;
+    int n = atoi(line);
+    c-&gt;data = (Product *) malloc((n &gt; 0 ? n : 1) * sizeof(Product));
+    c-&gt;size = 0;
+
+    for (int i = 1; i &lt;= n; i++) {
+        if (fgets(line, sizeof(line), stdin) == NULL) break;
+        line[strcspn(line, "\n")] = '\0';
+        char *parts[5];
+        if (split(line, parts, 5) != 5 || parts[1][0] == '\0' || parts[2][0] == '\0'
+            || atoi(parts[3]) &lt; 0 || atoi(parts[4]) &lt; 0) {
+            printf("Line %d: invalid record\n", i);
+            continue;
+        }
+        Product *p = &amp;c-&gt;data[c-&gt;size++];
+        p-&gt;id = atoi(parts[0]);
+        p-&gt;name = copy_string(parts[1]);
+        p-&gt;category = copy_string(parts[2]);
+        p-&gt;price = atoi(parts[3]);
+        p-&gt;stock = atoi(parts[4]);
+    }
+    return 1;
+}
+
+long long value(const Product *p) {
+    return (long long) p-&gt;price * p-&gt;stock;
+}
+
+void summary(const Catalog *c) {
+    long long total = 0;
+    for (int i = 0; i &lt; c-&gt;size; i++) {
+        /* kategorii vypiseme pri jejim prvnim vyskytu */
+        int first = 1;
+        for (int j = 0; j &lt; i; j++) {
+            if (strcmp(c-&gt;data[j].category, c-&gt;data[i].category) == 0) first = 0;
+        }
+        if (!first) continue;
+
+        int count = 0, pieces = 0;
+        long long sum = 0;
+        for (int j = i; j &lt; c-&gt;size; j++) {
+            if (strcmp(c-&gt;data[j].category, c-&gt;data[i].category) == 0) {
+                count++;
+                pieces += c-&gt;data[j].stock;
+                sum += value(&amp;c-&gt;data[j]);
+            }
+        }
+        printf("%s: %d products, %d pcs, value ", c-&gt;data[i].category, count, pieces);
+        print_number(sum);
+        printf("\n");
+        total += sum;
+    }
+    printf("Total value: ");
+    print_number(total);
+    printf("\n");
+}
+
+int compare_name(const void *a, const void *b) {
+    const Product *x = *(const Product **) a;
+    const Product *y = *(const Product **) b;
+    int r = strcmp(x-&gt;name, y-&gt;name);
+    return r != 0 ? r : x-&gt;id - y-&gt;id;
+}
+
+void category(const Catalog *c, const char *name) {
+    const Product **list = (const Product **) malloc((c-&gt;size + 1) * sizeof(Product *));
+    int count = 0;
+    for (int i = 0; i &lt; c-&gt;size; i++) {
+        if (strcmp(c-&gt;data[i].category, name) == 0) list[count++] = &amp;c-&gt;data[i];
+    }
+    if (count == 0) {
+        printf("No products\n");
+    } else {
+        qsort(list, count, sizeof(Product *), compare_name);
+        for (int i = 0; i &lt; count; i++) {
+            printf("%d %s %d", list[i]-&gt;id, list[i]-&gt;name, list[i]-&gt;price);
+            if (list[i]-&gt;stock == 0) printf(" (sold out)\n");
+            else printf(" (%d pcs)\n", list[i]-&gt;stock);
+        }
+    }
+    free(list);
+}
+
+int compare_value(const void *a, const void *b) {
+    const Product *x = *(const Product **) a;
+    const Product *y = *(const Product **) b;
+    if (value(x) != value(y)) return value(x) &gt; value(y) ? -1 : 1;
+    return x-&gt;id - y-&gt;id;
+}
+
+void top(const Catalog *c, int k) {
+    const Product **list = (const Product **) malloc((c-&gt;size + 1) * sizeof(Product *));
+    for (int i = 0; i &lt; c-&gt;size; i++) list[i] = &amp;c-&gt;data[i];
+    qsort(list, c-&gt;size, sizeof(Product *), compare_value);
+    if (k &gt; c-&gt;size) k = c-&gt;size;
+
+    printf("&lt;table&gt;\n");
+    printf("&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;/tr&gt;\n");
+    for (int i = 0; i &lt; k; i++) {
+        printf("&lt;tr&gt;\n");
+        printf("\t&lt;td&gt;%d&lt;/td&gt;\n", list[i]-&gt;id);
+        printf("\t&lt;td&gt;%s&lt;/td&gt;\n", list[i]-&gt;name);
+        printf("\t&lt;td&gt;");
+        print_number(value(list[i]));
+        printf("&lt;/td&gt;\n");
+        printf("&lt;/tr&gt;\n");
+    }
+    printf("&lt;/table&gt;\n");
+    free(list);
+}
+
+int main(int argc, char **argv) {
+    int ok = 0, k = 0;
+    if (argc == 2 &amp;&amp; strcmp(argv[1], "summary") == 0) ok = 1;
+    if (argc == 3 &amp;&amp; strcmp(argv[1], "category") == 0) ok = 1;
+    if (argc == 3 &amp;&amp; strcmp(argv[1], "top") == 0) {
+        k = atoi(argv[2]);
+        ok = k &gt; 0;
+    }
+    if (!ok) {
+        printf("Wrong parameters\n");
+        return 1;
+    }
+
+    Catalog c = {NULL, 0};
+    load(&amp;c);
+
+    if (strcmp(argv[1], "summary") == 0) summary(&amp;c);
+    else if (strcmp(argv[1], "category") == 0) category(&amp;c, argv[2]);
+    else top(&amp;c, k);
+
+    for (int i = 0; i &lt; c.size; i++) {
+        free(c.data[i].name);
+        free(c.data[i].category);
+    }
+    free(c.data);
+    return 0;
+}
+</pre></details>
+</section>
+</main>
+<script src="../assets/upr.js?v=3"></script>
+<script src="../assets/judge.js?v=3"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

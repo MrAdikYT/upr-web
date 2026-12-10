@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cvičný test 4: UPR</title>
-<link rel="stylesheet" href="../assets/course.css?v=2">
+<link rel="stylesheet" href="../assets/course.css?v=3">
 </head>
 <body>
 <nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
@@ -19,7 +19,7 @@
 
 <div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
 <ul>
-<li>Každou úlohu odevzdej jako samostatný soubor s koncovkou <code>.c</code>. Musí jít přeložit překladačem GCC na Linuxu. Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Každou úlohu odevzdejte jako samostatný soubor s koncovkou <code>.c</code>. Musí jít přeložit překladačem GCC na Linuxu.</li>
 <li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
 <li>Žádný řádek na vstupu nebude mít více než <code>100</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
 <li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
@@ -27,7 +27,7 @@
 <li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
 <li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
 <li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
-<li>Na test máte <code>120</code> minut, můžete získat maximálně <code>50</code> bodů. Povolená je jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+<li>Na test máte <code>120</code> minut, můžete získat maximálně <code>50</code> bodů. Povolené jsou jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
 </ul>
 <p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
 <p><button type="button" id="tstart" class="tbtn" data-min="120">Spustit stopky 120:00</button> <span id="tclock" class="tclock"></span></p></div>
@@ -42,7 +42,7 @@
 <p>Každý výpočet napište jako samostatnou funkci. Dvojkový zápis vypisujte <b>rekurzivní</b> funkcí <code>void print_binary(int n)</code> (bez pomocného pole).</p></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
-<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 8 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 8 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
 <div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
 <textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
 <button type="button" class="tbtn jrun">Spustit testy</button>
@@ -204,7 +204,7 @@ int main(void) {
 </pre></details>
 </section><section class="task" id="u2">
 <h2>Úloha 2: Unikátní prvky a rotace <span class="pts">15 b</span></h2>
-<div class="zad"><p>Program dostane parametrem příkazové řádky celé číslo <code>k</code> (jinak <code>Wrong parameters</code>, kód <code>1</code>). Ze vstupu načte na prvním řádku <code>n</code> a na druhém řádku <code>n</code> celých čísel oddělených mezerou do dynamicky alokovaného pole. Pokud <code>n</code> není kladné nebo je čísel méně, vypíše <code>Invalid input</code> a skončí s kódem <code>1</code>.</p>
+<div class="zad"><p>Program dostane jako parametr příkazové řádky celé číslo <code>k</code> (jinak <code>Wrong parameters</code>, kód <code>1</code>). Ze vstupu načte na prvním řádku <code>n</code> a na druhém řádku <code>n</code> celých čísel oddělených mezerou do dynamicky alokovaného pole. Pokud <code>n</code> není kladné nebo je čísel méně, vypíše <code>Invalid input</code> a skončí s kódem <code>1</code>.</p>
 <ul>
 <li>Napište funkci <code>int remove_duplicates(int *array, int n)</code>, která v poli ponechá jen první výskyt každé hodnoty (pořadí zůstane zachované, prvky se posunou na začátek pole) a vrátí novou délku.</li>
 <li>Napište funkci <code>void rotate(int *array, int n, int k)</code>, která prvky cyklicky posune o <code>k</code> míst doprava (záporné <code>k</code> = doleva, <code>k</code> může být větší než <code>n</code>).</li>
@@ -212,7 +212,7 @@ int main(void) {
 </ul></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
-<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 9 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 9 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
 <div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
 <textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
 <button type="button" class="tbtn jrun">Spustit testy</button>
@@ -422,7 +422,7 @@ int main(int argc, char **argv) {
 </ul></div>
 <div class="judge">
 <h3>Odevzdat řešení</h3>
-<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 8 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<p class="side">Vyber svůj soubor <code>.c</code>, případně víc souborů <code>.c</code> a <code>.h</code> najednou (s klávesou Ctrl nebo Shift), nebo je sem přetáhni. Můžeš také vložit kód. Web soubory přeloží dohromady a pustí proti všem 8 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
 <div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
 <textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
 <button type="button" class="tbtn jrun">Spustit testy</button>
@@ -613,8 +613,8 @@ int main(void) {
 </pre></details>
 </section>
 </main>
-<script src="../assets/upr.js?v=2"></script>
-<script src="../assets/judge.js?v=2"></script>
+<script src="../assets/upr.js?v=3"></script>
+<script src="../assets/judge.js?v=3"></script>
 <script src="/report.js?v=3" defer></script>
 </body>
 </html>
