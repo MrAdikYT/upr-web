@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jak na test: UPR</title>
-<link rel="stylesheet" href="assets/course.css?v=1">
+<link rel="stylesheet" href="assets/course.css?v=2">
 </head>
 <body>
 <nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
@@ -60,15 +60,25 @@ free(item.name);</pre>
 }
 data[size++] = novy;</pre>
 
-<h2 id="lokalne">Ukázkové testy u sebe</h2>
-<p>Všechny ukázkové běhy jsou i jako soubory ve složce <code>testy/</code> v repozitáři webu (každý test má <code>args</code>, <code>stdin</code>, <code>stdout</code> a <code>exitcode</code>). Stáhni si repozitář a spusť ve WSL:</p>
-<pre class="io">git clone https://github.com/MrAdikYT/upr-web
-cd upr-web/testy
-gcc -g -fsanitize=address ~/upr/sklad.c -o sklad
-./spust-testy.sh ./sklad test-1/sklad</pre>
-<p>Skript vypíše u každého testu <code>OK</code>, nebo <code>CHYBA</code> s rozdílem výstupů (řádky s <code>&lt;</code> jsou očekávané, s <code>&gt;</code> tvoje).</p>
+<h2 id="odevzdani">Odevzdání přímo na webu</h2>
+<p>U každé úlohy je rámeček <b>Odevzdat řešení</b>. Vyber svůj soubor <code>.c</code> (nebo vlož kód) a klikni na <b>Spustit testy</b>. Web kód přeloží překladačem Clang, který běží přímo v prohlížeči, a pustí ho proti všem testům. U testu, který neprošel, uvidíš první rozdílný řádek a oba výstupy vedle sebe.</p>
+<div class="box trap"><ul>
+<li>Poprvé se stahuje překladač, asi 25 MB. Pak už je uložený v prohlížeči.</li>
+<li>V prohlížeči neběží Address sanitizer, takže paměťové chyby (zápis mimo pole, neuvolněná paměť) se tu nemusí projevit. Před odevzdáním do Kelvinu to ještě vyzkoušej u sebe s <code>-fsanitize=address</code>.</li>
+<li>Program, který běží déle než 5 sekund, se ukončí (typicky nekonečný cyklus).</li>
+</ul></div>
+
+<h2 id="lokalne">Testy u sebe (jako v Kelvinu)</h2>
+<p>Na každé stránce testu je tlačítko <b>Download all tests</b>. Archiv má pro každou úlohu složku s testy <code>test_00</code>, <code>test_01</code>… (soubory <code>stdin</code>, <code>stdout</code>, <code>args</code> s parametry příkazové řádky a <code>exitcode</code>) a skript <code>run-tests.sh</code>. Ve WSL:</p>
+<pre class="io">tar xzf test-1.tar.gz
+cd test-1/sklad
+gcc -g -fsanitize=address ~/upr/sklad.c -o main
+./run-tests.sh ./main</pre>
+<p>Skript vypíše u každého testu <code>OK</code>, nebo <code>FAIL</code> s rozdílem výstupů (řádky s <code>&lt;</code> jsou očekávané, s <code>&gt;</code> tvoje). Jeden test ručně spustíš takto:</p>
+<pre class="io">./main 10 4 &lt; test_00/stdin &gt; output
+diff test_00/stdout output</pre>
 </main>
-<script src="assets/upr.js?v=1"></script>
+<script src="assets/upr.js?v=2"></script>
 <script src="/report.js?v=3" defer></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cvičný test 3: UPR</title>
-<link rel="stylesheet" href="../assets/course.css?v=1">
+<link rel="stylesheet" href="../assets/course.css?v=2">
 </head>
 <body>
 <nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
@@ -14,61 +14,143 @@
 <header class="lesson">
 <div class="kicker">UPR · cvičný závěrečný test 3</div>
 <h1>Cvičný test 3</h1>
-<p class="lede">Prvočísla s vlastní funkcí, analýza textu po znacích a fotbalová tabulka s dynamicky rostoucím polem. Tři úlohy, celkem 50 bodů, doporučený čas 120 minut.</p>
+<p class="lede">Prvočísla s vlastní funkcí, analýza textu po znacích a fotbalová tabulka s dynamicky rostoucím polem. Tři úlohy, celkem 50 bodů, 120 minut.</p>
 </header>
 
-<div class="box rule"><p><b>Jak na to:</b> každou úlohu piš do samostatného souboru <code>.c</code>, překládej s <code>gcc -g -fsanitize=address main.c -o program</code> a spouštěj s přesměrovaným vstupem. Výstup musí sedět <b>přesně</b>, včetně mezer a odřádkování. Nevypisuj nic navíc. Vstup je vždy ve formátu ze zadání, pokud zadání neříká jinak. VLA jsou zakázaná.</p>
+<div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
+<ul>
+<li>Každou úlohu odevzdej jako samostatný soubor s koncovkou <code>.c</code>. Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
+<li>Žádný řádek na vstupu nebude mít více než <code>100</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
+<li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
+<li>Vstup bude vždy ve formátu popsaném v zadání. Kontrolujte jen chyby, které zadání výslovně jmenuje.</li>
+<li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
+<li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
+<li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
+<li>Na test máte <code>120</code> minut, můžete získat maximálně <code>50</code> bodů. Povolená je jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+</ul>
+<p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
 <p><button type="button" id="tstart" class="tbtn">Spustit stopky 120:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<p class="dl"><a class="tbtn" href="test-3.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
 
 <section class="task" id="u1">
 <h2>Úloha 1: Prvočísla v intervalu <span class="pts">10 b</span></h2>
-<div class="zad"><p>Program načte ze vstupu dvě celá čísla <code>a</code> a <code>b</code>. Pokud se je nepodaří načíst nebo <code>a &gt; b</code>, vypíše <code>Invalid interval</code> a skončí s kódem <code>1</code>.</p>
+<div class="zad"><p>Program načte ze vstupu řádek se dvěma celými čísly <code>a</code> a <code>b</code> oddělenými mezerou. Pokud <code>a &gt; b</code>, vypíše <code>Invalid interval</code> a skončí s kódem <code>1</code>.</p>
 <p>Jinak vypíše všechna prvočísla z intervalu <code>[a, b]</code> (včetně krajů) na jeden řádek oddělená čárkou a mezerou (<code>", "</code>) a na další řádek <code>Count: k</code>. Pokud v intervalu žádné prvočíslo není, vypíše jen <code>No primes</code>.</p>
 <p>Test prvočíselnosti napište jako samostatnou funkci <code>int is_prime(int n)</code>. Čísla menší než 2 nejsou prvočísla.</p></div>
-<h3>Ukázkové běhy</h3>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 9 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "10 30\n", "stdout": "11, 13, 17, 19, 23, 29\nCount: 6\n", "code": 0}, {"args": [], "stdin": "-5 3\n", "stdout": "2, 3\nCount: 2\n", "code": 0}, {"args": [], "stdin": "24 28\n", "stdout": "No primes\n", "code": 0}, {"args": [], "stdin": "30 10\n", "stdout": "Invalid interval\n", "code": 1}, {"args": [], "stdin": "2 2\n", "stdout": "2\nCount: 1\n", "code": 0}, {"args": [], "stdin": "0 1\n", "stdout": "No primes\n", "code": 0}, {"args": [], "stdin": "97 103\n", "stdout": "97, 101, 103\nCount: 3\n", "code": 0}, {"args": [], "stdin": "1 100\n", "stdout": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97\nCount: 25\n", "code": 0}, {"args": [], "stdin": "-10 -1\n", "stdout": "No primes\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
 <div class="run">
-<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
-<div class="lbl">Vstup</div><pre class="io in">10 30
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">10 30
 </pre>
-<div class="lbl">Očekávaný výstup</div><pre class="io out">11, 13, 17, 19, 23, 29
+<div class="lbl">stdout</div><pre class="io out">11, 13, 17, 19, 23, 29
 Count: 6
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div><div class="run">
-<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
-<div class="lbl">Vstup</div><pre class="io in">-5 3
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">-5 3
 </pre>
-<div class="lbl">Očekávaný výstup</div><pre class="io out">2, 3
+<div class="lbl">stdout</div><pre class="io out">2, 3
 Count: 2
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div><div class="run">
-<div class="rh"><b>Příklad 3</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
-<div class="lbl">Vstup</div><pre class="io in">24 28
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">24 28
 </pre>
-<div class="lbl">Očekávaný výstup</div><pre class="io out">No primes
+<div class="lbl">stdout</div><pre class="io out">No primes
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (6)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in">30 10
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Invalid interval
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div><div class="run">
-<div class="rh"><b>Příklad 4</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 1</span></div>
-<div class="lbl">Vstup</div><pre class="io in">30 10
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">2 2
 </pre>
-<div class="lbl">Očekávaný výstup</div><pre class="io out">Invalid interval
+<div class="lbl">stdout</div><pre class="io out">2
+Count: 1
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
-</div>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">0 1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">No primes
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">97 103
+</pre>
+<div class="lbl">stdout</div><pre class="io out">97, 101, 103
+Count: 3
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 07</b> <span class="tname">(test_07)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">1 100
+</pre>
+<div class="lbl">stdout</div><pre class="io out">2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97
+Count: 25
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 08</b> <span class="tname">(test_08)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">-10 -1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">No primes
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
 <details class="recall"><summary>Nápověda</summary><p>Stačí zkoušet dělitele do odmocniny: <code>for (int d = 2; d * d &lt;= n; d++)</code>. Čárku vypisuj <b>před</b> každým číslem kromě prvního, tak nebude na konci řádku přebytečná.</p></details>
 <details class="recall sol"><summary>Referenční řešení</summary>
 <p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-3/prvocisla.c" download>prvocisla.c</a></p>
 <pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
 
 int is_prime(int n) {
     if (n &lt; 2) return 0;
@@ -79,8 +161,11 @@ int is_prime(int n) {
 }
 
 int main(void) {
-    int a, b;
-    if (scanf("%d %d", &amp;a, &amp;b) != 2 || a &gt; b) {
+    char line[101];
+    fgets(line, sizeof(line), stdin);
+    int a = atoi(strtok(line, " "));
+    int b = atoi(strtok(NULL, " \n"));
+    if (a &gt; b) {
         printf("Invalid interval\n");
         return 1;
     }
@@ -101,7 +186,7 @@ int main(void) {
 </pre></details>
 </section><section class="task" id="u2">
 <h2>Úloha 2: Analýza textu <span class="pts">15 b</span></h2>
-<div class="zad"><p>Program čte vstup znak po znaku až do EOF a spočítá:</p>
+<div class="zad"><p>Program čte vstup po řádcích až do EOF a spočítá všechny znaky vstupu po kategoriích:</p>
 <ul>
 <li><code>Letters</code>: písmena anglické abecedy (<code>isalpha</code>),</li>
 <li><code>Digits</code>: číslice,</li>
@@ -110,13 +195,23 @@ int main(void) {
 <li><code>Other</code>: všechny ostatní znaky.</li>
 </ul>
 <p>Výsledky vypište v tomto pořadí, každý na řádek ve tvaru <code>Letters: 25</code>. Na poslední řádek vypište nejčastější písmeno (velká a malá písmena se počítají jako stejná, vypisuje se malé): <code>Most common: e (4x)</code>. Při shodě vyhrává písmeno dřív v abecedě. Pokud ve vstupu není žádné písmeno, vypište <code>Most common: -</code>.</p></div>
-<h3>Ukázkové běhy</h3>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 7 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "Ahoj, tohle je test 123.\nDruhy radek!\n", "stdout": "Letters: 25\nDigits: 3\nSpaces: 5\nLines: 2\nOther: 3\nMost common: e (4x)\n", "code": 0}, {"args": [], "stdin": "42 + 8 = 50\n", "stdout": "Letters: 0\nDigits: 5\nSpaces: 4\nLines: 1\nOther: 2\nMost common: -\n", "code": 0}, {"args": [], "stdin": "", "stdout": "Letters: 0\nDigits: 0\nSpaces: 0\nLines: 0\nOther: 0\nMost common: -\n", "code": 0}, {"args": [], "stdin": "\n\n\n", "stdout": "Letters: 0\nDigits: 0\nSpaces: 0\nLines: 3\nOther: 0\nMost common: -\n", "code": 0}, {"args": [], "stdin": "AaBb\n", "stdout": "Letters: 4\nDigits: 0\nSpaces: 0\nLines: 1\nOther: 0\nMost common: a (2x)\n", "code": 0}, {"args": [], "stdin": "zz yy\tXX!\n", "stdout": "Letters: 6\nDigits: 0\nSpaces: 1\nLines: 1\nOther: 2\nMost common: x (2x)\n", "code": 0}, {"args": [], "stdin": "WorD?\nGIRL lIne paRTy lAw CaSe reSEarch boOK\nFrIenD OFFiCe\nReAson dooR eYE WeEK healtH\nRoom lEveL StaTe MorniNG HouSe lINe?\nhEaLtH:-)\nInFormaTiOn comMUnity\nissUE servIce idEa prEsidEnt woMAn PrObLEM part 42\n", "stdout": "Letters: 168\nDigits: 2\nSpaces: 24\nLines: 8\nOther: 5\nMost common: e (25x)\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
 <div class="run">
-<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
-<div class="lbl">Vstup</div><pre class="io in">Ahoj, tohle je test 123.
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Ahoj, tohle je test 123.
 Druhy radek!
 </pre>
-<div class="lbl">Očekávaný výstup</div><pre class="io out">Letters: 25
+<div class="lbl">stdout</div><pre class="io out">Letters: 25
 Digits: 3
 Spaces: 5
 Lines: 2
@@ -127,10 +222,11 @@ Most common: e (4x)
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div><div class="run">
-<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
-<div class="lbl">Vstup</div><pre class="io in">42 + 8 = 50
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">42 + 8 = 50
 </pre>
-<div class="lbl">Očekávaný výstup</div><pre class="io out">Letters: 0
+<div class="lbl">stdout</div><pre class="io out">Letters: 0
 Digits: 5
 Spaces: 4
 Lines: 1
@@ -140,7 +236,90 @@ Most common: -
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
-</div>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
+<div class="lbl">stdout</div><pre class="io out">Letters: 0
+Digits: 0
+Spaces: 0
+Lines: 0
+Other: 0
+Most common: -
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (4)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">
+
+
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Letters: 0
+Digits: 0
+Spaces: 0
+Lines: 3
+Other: 0
+Most common: -
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">AaBb
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Letters: 4
+Digits: 0
+Spaces: 0
+Lines: 1
+Other: 0
+Most common: a (2x)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">zz yy	XX!
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Letters: 6
+Digits: 0
+Spaces: 1
+Lines: 1
+Other: 2
+Most common: x (2x)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">WorD?
+GIRL lIne paRTy lAw CaSe reSEarch boOK
+FrIenD OFFiCe
+ReAson dooR eYE WeEK healtH
+Room lEveL StaTe MorniNG HouSe lINe?
+hEaLtH:-)
+InFormaTiOn comMUnity
+issUE servIce idEa prEsidEnt woMAn PrObLEM part 42
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Letters: 168
+Digits: 2
+Spaces: 24
+Lines: 8
+Other: 5
+Most common: e (25x)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
 <details class="recall"><summary>Nápověda</summary><p>Na četnosti písmen stačí pole <code>int freq[26] = {0};</code> a index <code>tolower(c) - 'a'</code>. Když hledáš maximum a porovnáváš ostře (<code>&gt;</code>), při shodě ti zůstane dřívější písmeno.</p></details>
 <details class="recall sol"><summary>Referenční řešení</summary>
 <p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-3/text.c" download>text.c</a></p>
@@ -150,20 +329,23 @@ Most common: -
 int main(void) {
     int letters = 0, digits = 0, spaces = 0, lines = 0, other = 0;
     int freq[26] = {0};
-    int c;
+    char line[101];
 
-    while ((c = getchar()) != EOF) {
-        if (isalpha(c)) {
-            letters++;
-            freq[tolower(c) - 'a']++;
-        } else if (isdigit(c)) {
-            digits++;
-        } else if (c == ' ') {
-            spaces++;
-        } else if (c == '\n') {
-            lines++;
-        } else {
-            other++;
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        for (int i = 0; line[i] != '\0'; i++) {
+            unsigned char c = (unsigned char) line[i];
+            if (isalpha(c)) {
+                letters++;
+                freq[tolower(c) - 'a']++;
+            } else if (isdigit(c)) {
+                digits++;
+            } else if (c == ' ') {
+                spaces++;
+            } else if (c == '\n') {
+                lines++;
+            } else {
+                other++;
+            }
         }
     }
 
@@ -193,17 +375,27 @@ int main(void) {
 <li>Pokud vstup neobsahuje žádný zápas, vypište <code>No matches</code>.</li>
 </ul>
 <p>Na konci uvolněte všechnu paměť.</p></div>
-<h3>Ukázkové běhy</h3>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 6 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "Ostrava,Praha,2:1\nBrno,Plzen,0:0\nPraha,Brno,3:0\nPlzen,Ostrava,1:1\nBrno,Ostrava,2:2\nPlzen,Praha,1:0\n", "stdout": "1. Ostrava 5 (5:4)\n2. Plzen 5 (2:1)\n3. Praha 3 (4:3)\n4. Brno 2 (2:5)\n", "code": 0}, {"args": [], "stdin": "", "stdout": "No matches\n", "code": 0}, {"args": [], "stdin": "A,B,0:0\n", "stdout": "1. A 1 (0:0)\n2. B 1 (0:0)\n", "code": 0}, {"args": [], "stdin": "A,B,1:0\nB,C,1:0\nC,A,1:0\n", "stdout": "1. A 3 (1:1)\n2. B 3 (1:1)\n3. C 3 (1:1)\n", "code": 0}, {"args": [], "stdin": "Zlin,Opava,5:5\nOpava,Zlin,0:3\nKarvina,Zlin,1:2\n", "stdout": "1. Zlin 7 (10:6)\n2. Opava 1 (5:8)\n3. Karvina 0 (1:2)\n", "code": 0}, {"args": [], "stdin": "Plzen,Sigma,3:3\nSparta,Banik,1:1\nJablonec,Banik,1:1\nSlavia,Plzen,3:1\nSlavia,Sigma,2:1\nSparta,Banik,4:3\nSparta,Jablonec,3:3\nSparta,Plzen,2:1\nSigma,Plzen,2:3\nPlzen,Sparta,4:4\nSlavia,Sigma,3:0\nSlavia,Sparta,1:1\n", "stdout": "1. Slavia 10 (9:3)\n2. Sparta 10 (15:13)\n3. Plzen 5 (12:14)\n4. Jablonec 2 (4:4)\n5. Banik 2 (5:6)\n6. Sigma 1 (6:11)\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
 <div class="run">
-<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
-<div class="lbl">Vstup</div><pre class="io in">Ostrava,Praha,2:1
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Ostrava,Praha,2:1
 Brno,Plzen,0:0
 Praha,Brno,3:0
 Plzen,Ostrava,1:1
 Brno,Ostrava,2:2
 Plzen,Praha,1:0
 </pre>
-<div class="lbl">Očekávaný výstup</div><pre class="io out">1. Ostrava 5 (5:4)
+<div class="lbl">stdout</div><pre class="io out">1. Ostrava 5 (5:4)
 2. Plzen 5 (2:1)
 3. Praha 3 (4:3)
 4. Brno 2 (2:5)
@@ -212,14 +404,80 @@ Plzen,Praha,1:0
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
 </div><div class="run">
-<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
-<div class="lbl">Vstup</div><pre class="io in empty">(prázdný)</pre>
-<div class="lbl">Očekávaný výstup</div><pre class="io out">No matches
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
+<div class="lbl">stdout</div><pre class="io out">No matches
 </pre>
 <details class="cmp"><summary>Porovnat s mým výstupem</summary>
 <textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
 <button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
-</div>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">A,B,0:0
+</pre>
+<div class="lbl">stdout</div><pre class="io out">1. A 1 (0:0)
+2. B 1 (0:0)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (3)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">A,B,1:0
+B,C,1:0
+C,A,1:0
+</pre>
+<div class="lbl">stdout</div><pre class="io out">1. A 3 (1:1)
+2. B 3 (1:1)
+3. C 3 (1:1)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Zlin,Opava,5:5
+Opava,Zlin,0:3
+Karvina,Zlin,1:2
+</pre>
+<div class="lbl">stdout</div><pre class="io out">1. Zlin 7 (10:6)
+2. Opava 1 (5:8)
+3. Karvina 0 (1:2)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Plzen,Sigma,3:3
+Sparta,Banik,1:1
+Jablonec,Banik,1:1
+Slavia,Plzen,3:1
+Slavia,Sigma,2:1
+Sparta,Banik,4:3
+Sparta,Jablonec,3:3
+Sparta,Plzen,2:1
+Sigma,Plzen,2:3
+Plzen,Sparta,4:4
+Slavia,Sigma,3:0
+Slavia,Sparta,1:1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">1. Slavia 10 (9:3)
+2. Sparta 10 (15:13)
+3. Plzen 5 (12:14)
+4. Jablonec 2 (4:4)
+5. Banik 2 (5:6)
+6. Sigma 1 (6:11)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
 <details class="recall"><summary>Nápověda</summary><p>Napiš si funkci, která tým podle jména najde, nebo ho přidá na konec, a vrátí jeho index. Pozor: po <code>realloc</code> se pole může přesunout, takže si nepamatuj ukazatele na prvky přes volání, které může pole zvětšit. Skóre <code>"2:1"</code> přečteš jako <code>atoi(skore)</code> a <code>atoi(strchr(skore, ':') + 1)</code>.</p></details>
 <details class="recall sol"><summary>Referenční řešení</summary>
 <p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-3/liga.c" download>liga.c</a></p>
@@ -308,10 +566,9 @@ int main(void) {
 }
 </pre></details>
 </section>
-
-<footer class="lesson"><p>Testy na všechny ukázkové běhy si můžeš pustit i u sebe, viz <a href="../jak-na-test.html#lokalne">Jak na test</a>.</p></footer>
 </main>
-<script src="../assets/upr.js?v=1"></script>
+<script src="../assets/upr.js?v=2"></script>
+<script src="../assets/judge.js?v=2"></script>
 <script src="/report.js?v=3" defer></script>
 </body>
 </html>

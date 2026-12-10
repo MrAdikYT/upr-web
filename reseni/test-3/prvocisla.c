@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 int is_prime(int n) {
     if (n < 2) return 0;
@@ -9,8 +11,11 @@ int is_prime(int n) {
 }
 
 int main(void) {
-    int a, b;
-    if (scanf("%d %d", &a, &b) != 2 || a > b) {
+    char line[101];
+    fgets(line, sizeof(line), stdin);
+    int a = atoi(strtok(line, " "));
+    int b = atoi(strtok(NULL, " \n"));
+    if (a > b) {
         printf("Invalid interval\n");
         return 1;
     }

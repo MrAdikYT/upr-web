@@ -1,0 +1,1 @@
+Clang/LLD pro WebAssembly z balíčku [@yowasp/clang](https://www.npmjs.com/package/@yowasp/clang) verze 22.0.0-git20695-13 (licence ISC, LLVM je pod Apache-2.0 s výjimkou LLVM). Soubory jsou beze změn.

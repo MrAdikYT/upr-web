@@ -121,3 +121,21 @@ details.cmp textarea{display:block;width:100%;font-family:var(--mono);font-size:
 .copy{position:absolute;top:8px;right:8px;font:inherit;font-size:.75rem;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
 .copy:hover{color:var(--accent);border-color:var(--accent)}
 @media print{details.cmp,.tbtn,.copy{display:none}}
+.judge{border:2px solid var(--accent);border-radius:12px;padding:14px 18px;margin:18px 0;background:var(--card)}
+.judge h3{margin-top:0}
+.judge textarea{display:block;width:100%;font-family:var(--mono);font-size:.85rem;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);tab-size:4}
+.judge .jrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.judge .jstatus{margin:10px 0 6px;font-size:.95rem}
+.judge .ok{color:var(--ok);font-weight:600}.judge .bad{color:var(--bad);font-weight:600}
+.jt{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:6px 0;font-size:.92rem}
+.jt.ok{background:var(--ok-soft);border-color:transparent}
+.jt.bad{background:var(--bad-soft);border-color:transparent}
+.jt summary{cursor:pointer}
+.jt pre,.jlog{font-family:var(--mono);font-size:.82rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;overflow-x:auto;tab-size:8;white-space:pre}
+.jd p{margin:8px 0 4px;font-weight:400;color:var(--ink)}
+.jd .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.jd .two{grid-template-columns:1fr}}
+.tbtn:disabled{opacity:.5;cursor:default}
+details.more>summary{cursor:pointer;color:var(--link);margin:8px 0}
+.tname{color:var(--muted);font-size:.9rem}
+.cmd{display:inline-block;margin-bottom:6px}

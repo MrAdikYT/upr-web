@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* odstrani opakovane hodnoty (necha prvni vyskyt), vrati novou delku */
 int remove_duplicates(int *array, int n) {
@@ -40,18 +41,25 @@ int main(int argc, char **argv) {
     }
     int k = atoi(argv[1]);
 
-    int n;
-    if (scanf("%d", &n) != 1 || n <= 0) {
+    char line[101];
+    fgets(line, sizeof(line), stdin);
+    int n = atoi(line);
+    if (n <= 0) {
         printf("Invalid input\n");
         return 1;
     }
     int *array = (int *) malloc(n * sizeof(int));
+
+    fgets(line, sizeof(line), stdin);
+    char *tok = strtok(line, " \n");
     for (int i = 0; i < n; i++) {
-        if (scanf("%d", &array[i]) != 1) {
+        if (tok == NULL) {
             printf("Invalid input\n");
             free(array);
             return 1;
         }
+        array[i] = atoi(tok);
+        tok = strtok(NULL, " \n");
     }
 
     int length = remove_duplicates(array, n);

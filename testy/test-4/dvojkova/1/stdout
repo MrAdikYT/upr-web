@@ -1,5 +1,0 @@
-13 -> 1101 (digit sum 4, ones 3)
-0 -> 0 (digit sum 0, ones 0)
-255 -> 11111111 (digit sum 12, ones 8)
--5 -> invalid
-1024 -> 10000000000 (digit sum 7, ones 1)

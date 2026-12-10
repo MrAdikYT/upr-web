@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 void print_binary(int n) {
     if (n >= 2) print_binary(n / 2);
@@ -24,15 +26,18 @@ int count_ones(int n) {
 }
 
 int main(void) {
-    int n;
-    while (scanf("%d", &n) == 1) {
-        if (n < 0) {
-            printf("%d -> invalid\n", n);
-            continue;
+    char line[101];
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        for (char *tok = strtok(line, " \n"); tok != NULL; tok = strtok(NULL, " \n")) {
+            int n = atoi(tok);
+            if (n < 0) {
+                printf("%d -> invalid\n", n);
+                continue;
+            }
+            printf("%d -> ", n);
+            print_binary(n);
+            printf(" (digit sum %d, ones %d)\n", digit_sum(n), count_ones(n));
         }
-        printf("%d -> ", n);
-        print_binary(n);
-        printf(" (digit sum %d, ones %d)\n", digit_sum(n), count_ones(n));
     }
     return 0;
 }

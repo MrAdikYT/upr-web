@@ -4,20 +4,23 @@
 int main(void) {
     int letters = 0, digits = 0, spaces = 0, lines = 0, other = 0;
     int freq[26] = {0};
-    int c;
+    char line[101];
 
-    while ((c = getchar()) != EOF) {
-        if (isalpha(c)) {
-            letters++;
-            freq[tolower(c) - 'a']++;
-        } else if (isdigit(c)) {
-            digits++;
-        } else if (c == ' ') {
-            spaces++;
-        } else if (c == '\n') {
-            lines++;
-        } else {
-            other++;
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        for (int i = 0; line[i] != '\0'; i++) {
+            unsigned char c = (unsigned char) line[i];
+            if (isalpha(c)) {
+                letters++;
+                freq[tolower(c) - 'a']++;
+            } else if (isdigit(c)) {
+                digits++;
+            } else if (c == ' ') {
+                spaces++;
+            } else if (c == '\n') {
+                lines++;
+            } else {
+                other++;
+            }
         }
     }
 
