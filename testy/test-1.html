@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cvičný test 1: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=1">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="../jak-na-test.html">Jak na test</a> · <a href="test-2.html">Cvičný test 2 →</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · cvičný závěrečný test 1</div>
+<h1>Cvičný test 1</h1>
+<p class="lede">Čísla a cykly, normalizace řádků a sklad se strukturami a parametry příkazové řádky. Tři úlohy, celkem 50 bodů, doporučený čas 120 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Jak na to:</b> každou úlohu piš do samostatného souboru <code>.c</code>, překládej s <code>gcc -g -fsanitize=address main.c -o program</code> a spouštěj s přesměrovaným vstupem. Výstup musí sedět <b>přesně</b>, včetně mezer a odřádkování. Nevypisuj nic navíc. Vstup je vždy ve formátu ze zadání, pokud zadání neříká jinak. VLA jsou zakázaná.</p>
+<p><button type="button" id="tstart" class="tbtn">Spustit stopky 120:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<section class="task" id="u1">
+<h2>Úloha 1: Statistika čísel <span class="pts">10 b</span></h2>
+<div class="zad"><p>Napište program, který načte ze standardního vstupu celé číslo <code>n</code> a poté <code>n</code> celých čísel (oddělených mezerami nebo novými řádky). Program vypíše:</p>
+<ul>
+<li><code>Min: &lt;nejmenší číslo&gt;</code></li>
+<li><code>Max: &lt;největší číslo&gt;</code></li>
+<li><code>Sum: &lt;součet&gt;</code></li>
+<li><code>Average: &lt;průměr&gt;</code> na 2 desetinná místa</li>
+<li><code>Even: &lt;počet sudých čísel&gt;</code> (nula je sudá, záporná čísla se počítají také)</li>
+</ul>
+<p>Pokud <code>n</code> není kladné číslo, nebo se nepodaří načíst všech <code>n</code> čísel, vypište řádek <code>Invalid input</code> a ukončete program s kódem <code>1</code>. Nic jiného (např. „Zadej číslo:“) nevypisujte.</p></div>
+<h3>Ukázkové běhy</h3>
+<div class="run">
+<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">6
+4 -3 12 7 0 5
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Min: -3
+Max: 12
+Sum: 25
+Average: 4.17
+Even: 3
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">1
+-8
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Min: -8
+Max: -8
+Sum: -8
+Average: -8.00
+Even: 1
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 3</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 1</span></div>
+<div class="lbl">Vstup</div><pre class="io in">0
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Invalid input
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+<details class="recall"><summary>Nápověda</summary><p><code>scanf</code> vrací počet úspěšně načtených hodnot. Průměr počítej jako <code>(float) sum / n</code>, jinak dostaneš celočíselné dělení. Pozor na <code>-3 % 2</code>, výsledek je <code>-1</code>, takže testuj <code>x % 2 == 0</code>.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-1/statistika.c" download>statistika.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int n;
+    if (scanf("%d", &amp;n) != 1 || n &lt;= 0) {
+        printf("Invalid input\n");
+        return 1;
+    }
+
+    int min = 0, max = 0, sum = 0, even = 0;
+    for (int i = 0; i &lt; n; i++) {
+        int x;
+        if (scanf("%d", &amp;x) != 1) {
+            printf("Invalid input\n");
+            return 1;
+        }
+        if (i == 0 || x &lt; min) min = x;
+        if (i == 0 || x &gt; max) max = x;
+        sum += x;
+        if (x % 2 == 0) even++;
+    }
+
+    printf("Min: %d\n", min);
+    printf("Max: %d\n", max);
+    printf("Sum: %d\n", sum);
+    printf("Average: %.2f\n", (float) sum / n);
+    printf("Even: %d\n", even);
+    return 0;
+}
+</pre></details>
+</section><section class="task" id="u2">
+<h2>Úloha 2: Úprava řádků <span class="pts">15 b</span></h2>
+<div class="zad"><p>Program načte na prvním řádku číslo <code>n</code> a pak <code>n</code> řádků textu. Každý řádek má maximálně 100 znaků (včetně znaku odřádkování) a obsahuje jen písmena anglické abecedy a mezery.</p>
+<p>Každý řádek vypište upravený takto:</p>
+<ul>
+<li>slova oddělte právě jednou mezerou, na začátku a na konci řádku nebudou žádné mezery,</li>
+<li>první písmeno každého slova bude velké, ostatní malá,</li>
+<li>za slova vypište mezeru a v hranatých závorkách počet slov, např. <code>Hello World [2]</code>,</li>
+<li>pokud řádek neobsahuje žádné slovo, vypište jen <code>[0]</code> (bez mezery před ním).</li>
+</ul>
+<p>Pokud první řádek neobsahuje kladné číslo, vypište <code>Invalid input</code> a ukončete program s kódem <code>1</code>. Řádky načítejte pomocí <code>fgets</code>.</p></div>
+<h3>Ukázkové běhy</h3>
+<div class="run">
+<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">3
+  hello   WORLD  
+c  je   SUPER jazyk
+     
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Hello World [2]
+C Je Super Jazyk [4]
+[0]
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">2
+UPR
+uvod do PROGRAMOVANI
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Upr [1]
+Uvod Do Programovani [3]
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+<details class="recall"><summary>Nápověda</summary><p>Číslo z prvního řádku převeď funkcí <code>atoi</code>. <code>fgets</code> nechává v poli znak <code>'\n'</code>, takže konec slova je mezera, <code>'\n'</code> nebo <code>'\0'</code>. Pro velká a malá písmena se hodí <code>toupper</code> a <code>tolower</code> z <code>ctype.h</code>.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-1/radky.c" download>radky.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;ctype.h&gt;
+
+int main(void) {
+    char line[102];
+
+    if (fgets(line, sizeof(line), stdin) == NULL) {
+        printf("Invalid input\n");
+        return 1;
+    }
+    int n = atoi(line);
+    if (n &lt;= 0) {
+        printf("Invalid input\n");
+        return 1;
+    }
+
+    for (int r = 0; r &lt; n; r++) {
+        if (fgets(line, sizeof(line), stdin) == NULL) break;
+
+        int words = 0;
+        int i = 0;
+        while (line[i] != '\0' &amp;&amp; line[i] != '\n') {
+            /* preskocit mezery pred slovem */
+            while (line[i] == ' ') i++;
+            if (line[i] == '\0' || line[i] == '\n') break;
+
+            if (words &gt; 0) putchar(' ');
+            words++;
+
+            /* prvni znak velky, zbytek maly */
+            putchar(toupper((unsigned char) line[i]));
+            i++;
+            while (line[i] != ' ' &amp;&amp; line[i] != '\0' &amp;&amp; line[i] != '\n') {
+                putchar(tolower((unsigned char) line[i]));
+                i++;
+            }
+        }
+
+        if (words &gt; 0) putchar(' ');
+        printf("[%d]\n", words);
+    }
+    return 0;
+}
+</pre></details>
+</section><section class="task" id="u3">
+<h2>Úloha 3: Sklad <span class="pts">25 b</span></h2>
+<div class="zad"><p>Program dostane dva parametry příkazové řádky: minimální počet kusů <code>min</code> a počet položek <code>n</code>, např. <code>./program 10 4</code>. Pokud nebudou zadány přesně dva parametry, nebo <code>n</code> nebude kladné, vypište <code>Wrong parameters</code> a ukončete program s kódem <code>1</code>.</p>
+<p>Pak program načte <code>n</code> řádků ve formátu <code>nazev,pocet,cena</code> (např. <code>sroub,120,1.50</code>). Název obsahuje jen malá písmena, počet je celé číslo, cena desetinné číslo. Řádek má max. 100 znaků.</p>
+<ul>
+<li>Položku uložte do struktury. Název uložte do dynamicky alokované paměti přesně na <code>délka + 1</code> bajtů. Pro cenu použijte <code>float</code>. VLA jsou zakázaná.</li>
+<li>Vypište řádek <code>Restock:</code> a pod něj všechny položky s počtem menším než <code>min</code> (v pořadí ze vstupu) ve tvaru <code>&lt;TAB&gt;nazev (pocet pcs)</code>. Pokud taková položka není, vypište <code>&lt;TAB&gt;nothing</code>.</li>
+<li>Pak <code>Total value: X</code>, kde X je součet <code>pocet * cena</code> všech položek na 2 desetinná místa.</li>
+<li>Nakonec <code>Most expensive: nazev (cena)</code> s cenou na 2 desetinná místa. Při shodě vypište položku, která byla na vstupu dřív.</li>
+</ul>
+<p>Na konci uvolněte všechnu alokovanou paměť. <code>&lt;TAB&gt;</code> znamená znak tabulátoru <code>\t</code>.</p></div>
+<h3>Ukázkové běhy</h3>
+<div class="run">
+<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program 10 4</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">sroub,120,1.50
+matka,8,0.90
+vrtacka,2,1899.00
+pilka,15,249.90
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Restock:
+	matka (8 pcs)
+	vrtacka (2 pcs)
+Total value: 7733.70
+Most expensive: vrtacka (1899.00)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program 1 2</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">kladivo,3,350.00
+metr,5,350.00
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Restock:
+	nothing
+Total value: 2800.00
+Most expensive: kladivo (350.00)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 3</b> <code class="cmd">$ ./program 10</code> <span class="exit">návratový kód 1</span></div>
+<div class="lbl">Vstup</div><pre class="io in empty">(prázdný)</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+<details class="recall"><summary>Nápověda</summary><p>Řádek rozděl funkcí <code>strtok(radek, ",")</code> a další části <code>strtok(NULL, ",")</code>. Poslední část odděl i podle <code>"\n"</code>. Pro název: <code>malloc(strlen(nazev) + 1)</code> a <code>strcpy</code>. Pole struktur alokuj jedním <code>malloc(n * sizeof(Item))</code>.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-1/sklad.c" download>sklad.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char *name;
+    int count;
+    float price;
+} Item;
+
+int main(int argc, char **argv) {
+    if (argc != 3) {
+        printf("Wrong parameters\n");
+        return 1;
+    }
+    int minimum = atoi(argv[1]);
+    int n = atoi(argv[2]);
+    if (n &lt;= 0) {
+        printf("Wrong parameters\n");
+        return 1;
+    }
+
+    Item *items = (Item *) malloc(n * sizeof(Item));
+    if (items == NULL) return 1;
+
+    char line[101];
+    for (int i = 0; i &lt; n; i++) {
+        if (fgets(line, sizeof(line), stdin) == NULL) {
+            n = i;
+            break;
+        }
+        char *name = strtok(line, ",");
+        char *count = strtok(NULL, ",");
+        char *price = strtok(NULL, ",\n");
+
+        /* nazev ulozit presne na delka + 1 bajtu */
+        items[i].name = (char *) malloc(strlen(name) + 1);
+        strcpy(items[i].name, name);
+        items[i].count = atoi(count);
+        items[i].price = (float) atof(price);
+    }
+
+    printf("Restock:\n");
+    int found = 0;
+    for (int i = 0; i &lt; n; i++) {
+        if (items[i].count &lt; minimum) {
+            printf("\t%s (%d pcs)\n", items[i].name, items[i].count);
+            found = 1;
+        }
+    }
+    if (!found) printf("\tnothing\n");
+
+    float total = 0;
+    int best = 0;
+    for (int i = 0; i &lt; n; i++) {
+        total += items[i].count * items[i].price;
+        if (items[i].price &gt; items[best].price) best = i;
+    }
+    printf("Total value: %.2f\n", total);
+    printf("Most expensive: %s (%.2f)\n", items[best].name, items[best].price);
+
+    for (int i = 0; i &lt; n; i++) free(items[i].name);
+    free(items);
+    return 0;
+}
+</pre></details>
+</section>
+
+<footer class="lesson"><p>Testy na všechny ukázkové běhy si můžeš pustit i u sebe, viz <a href="../jak-na-test.html#lokalne">Jak na test</a>.</p></footer>
+</main>
+<script src="../assets/upr.js?v=1"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

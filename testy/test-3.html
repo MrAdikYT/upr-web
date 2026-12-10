@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cvičný test 3: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=1">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="test-2.html">← Cvičný test 2</a> · <a href="../jak-na-test.html">Jak na test</a> · <a href="test-4.html">Cvičný test 4 →</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · cvičný závěrečný test 3</div>
+<h1>Cvičný test 3</h1>
+<p class="lede">Prvočísla s vlastní funkcí, analýza textu po znacích a fotbalová tabulka s dynamicky rostoucím polem. Tři úlohy, celkem 50 bodů, doporučený čas 120 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Jak na to:</b> každou úlohu piš do samostatného souboru <code>.c</code>, překládej s <code>gcc -g -fsanitize=address main.c -o program</code> a spouštěj s přesměrovaným vstupem. Výstup musí sedět <b>přesně</b>, včetně mezer a odřádkování. Nevypisuj nic navíc. Vstup je vždy ve formátu ze zadání, pokud zadání neříká jinak. VLA jsou zakázaná.</p>
+<p><button type="button" id="tstart" class="tbtn">Spustit stopky 120:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<section class="task" id="u1">
+<h2>Úloha 1: Prvočísla v intervalu <span class="pts">10 b</span></h2>
+<div class="zad"><p>Program načte ze vstupu dvě celá čísla <code>a</code> a <code>b</code>. Pokud se je nepodaří načíst nebo <code>a &gt; b</code>, vypíše <code>Invalid interval</code> a skončí s kódem <code>1</code>.</p>
+<p>Jinak vypíše všechna prvočísla z intervalu <code>[a, b]</code> (včetně krajů) na jeden řádek oddělená čárkou a mezerou (<code>", "</code>) a na další řádek <code>Count: k</code>. Pokud v intervalu žádné prvočíslo není, vypíše jen <code>No primes</code>.</p>
+<p>Test prvočíselnosti napište jako samostatnou funkci <code>int is_prime(int n)</code>. Čísla menší než 2 nejsou prvočísla.</p></div>
+<h3>Ukázkové běhy</h3>
+<div class="run">
+<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">10 30
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">11, 13, 17, 19, 23, 29
+Count: 6
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">-5 3
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">2, 3
+Count: 2
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 3</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">24 28
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">No primes
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 4</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 1</span></div>
+<div class="lbl">Vstup</div><pre class="io in">30 10
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Invalid interval
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+<details class="recall"><summary>Nápověda</summary><p>Stačí zkoušet dělitele do odmocniny: <code>for (int d = 2; d * d &lt;= n; d++)</code>. Čárku vypisuj <b>před</b> každým číslem kromě prvního, tak nebude na konci řádku přebytečná.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-3/prvocisla.c" download>prvocisla.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int is_prime(int n) {
+    if (n &lt; 2) return 0;
+    for (int d = 2; d * d &lt;= n; d++) {
+        if (n % d == 0) return 0;
+    }
+    return 1;
+}
+
+int main(void) {
+    int a, b;
+    if (scanf("%d %d", &amp;a, &amp;b) != 2 || a &gt; b) {
+        printf("Invalid interval\n");
+        return 1;
+    }
+
+    int count = 0;
+    for (int i = a; i &lt;= b; i++) {
+        if (is_prime(i)) {
+            if (count &gt; 0) printf(", ");
+            printf("%d", i);
+            count++;
+        }
+    }
+
+    if (count == 0) printf("No primes\n");
+    else printf("\nCount: %d\n", count);
+    return 0;
+}
+</pre></details>
+</section><section class="task" id="u2">
+<h2>Úloha 2: Analýza textu <span class="pts">15 b</span></h2>
+<div class="zad"><p>Program čte vstup znak po znaku až do EOF a spočítá:</p>
+<ul>
+<li><code>Letters</code>: písmena anglické abecedy (<code>isalpha</code>),</li>
+<li><code>Digits</code>: číslice,</li>
+<li><code>Spaces</code>: mezery (jen znak <code>' '</code>),</li>
+<li><code>Lines</code>: znaky nového řádku <code>'\n'</code>,</li>
+<li><code>Other</code>: všechny ostatní znaky.</li>
+</ul>
+<p>Výsledky vypište v tomto pořadí, každý na řádek ve tvaru <code>Letters: 25</code>. Na poslední řádek vypište nejčastější písmeno (velká a malá písmena se počítají jako stejná, vypisuje se malé): <code>Most common: e (4x)</code>. Při shodě vyhrává písmeno dřív v abecedě. Pokud ve vstupu není žádné písmeno, vypište <code>Most common: -</code>.</p></div>
+<h3>Ukázkové běhy</h3>
+<div class="run">
+<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">Ahoj, tohle je test 123.
+Druhy radek!
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Letters: 25
+Digits: 3
+Spaces: 5
+Lines: 2
+Other: 3
+Most common: e (4x)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">42 + 8 = 50
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Letters: 0
+Digits: 5
+Spaces: 4
+Lines: 1
+Other: 2
+Most common: -
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+<details class="recall"><summary>Nápověda</summary><p>Na četnosti písmen stačí pole <code>int freq[26] = {0};</code> a index <code>tolower(c) - 'a'</code>. Když hledáš maximum a porovnáváš ostře (<code>&gt;</code>), při shodě ti zůstane dřívější písmeno.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-3/text.c" download>text.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;ctype.h&gt;
+
+int main(void) {
+    int letters = 0, digits = 0, spaces = 0, lines = 0, other = 0;
+    int freq[26] = {0};
+    int c;
+
+    while ((c = getchar()) != EOF) {
+        if (isalpha(c)) {
+            letters++;
+            freq[tolower(c) - 'a']++;
+        } else if (isdigit(c)) {
+            digits++;
+        } else if (c == ' ') {
+            spaces++;
+        } else if (c == '\n') {
+            lines++;
+        } else {
+            other++;
+        }
+    }
+
+    printf("Letters: %d\n", letters);
+    printf("Digits: %d\n", digits);
+    printf("Spaces: %d\n", spaces);
+    printf("Lines: %d\n", lines);
+    printf("Other: %d\n", other);
+
+    int best = -1;
+    for (int i = 0; i &lt; 26; i++) {
+        if (freq[i] &gt; 0 &amp;&amp; (best == -1 || freq[i] &gt; freq[best])) best = i;
+    }
+    if (best == -1) printf("Most common: -\n");
+    else printf("Most common: %c (%dx)\n", 'a' + best, freq[best]);
+    return 0;
+}
+</pre></details>
+</section><section class="task" id="u3">
+<h2>Úloha 3: Ligová tabulka <span class="pts">25 b</span></h2>
+<div class="zad"><p>Program čte ze vstupu výsledky zápasů až do EOF, každý na řádku ve tvaru <code>domaci,hoste,g1:g2</code> (např. <code>Ostrava,Praha,2:1</code>). Řádek má max. 100 znaků. Počet týmů ani zápasů předem neznáte.</p>
+<ul>
+<li>Týmy ukládejte do <b>dynamicky rostoucího pole</b> struktur (<code>realloc</code>, kapacitu zdvojnásobujte). Název týmu uložte do paměti přesně na <code>délka + 1</code> bajtů.</li>
+<li>Výhra = 3 body, remíza = 1 bod oběma, prohra = 0.</li>
+<li>Seřaďte týmy: podle bodů sestupně, pak podle rozdílu skóre (dané − obdržené) sestupně, pak podle počtu daných gólů sestupně, nakonec podle názvu vzestupně.</li>
+<li>Vypište každý tým jako <code>poradi. nazev body (dane:obdrzene)</code>, např. <code>1. Ostrava 5 (5:4)</code>.</li>
+<li>Pokud vstup neobsahuje žádný zápas, vypište <code>No matches</code>.</li>
+</ul>
+<p>Na konci uvolněte všechnu paměť.</p></div>
+<h3>Ukázkové běhy</h3>
+<div class="run">
+<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">Ostrava,Praha,2:1
+Brno,Plzen,0:0
+Praha,Brno,3:0
+Plzen,Ostrava,1:1
+Brno,Ostrava,2:2
+Plzen,Praha,1:0
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">1. Ostrava 5 (5:4)
+2. Plzen 5 (2:1)
+3. Praha 3 (4:3)
+4. Brno 2 (2:5)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in empty">(prázdný)</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">No matches
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+<details class="recall"><summary>Nápověda</summary><p>Napiš si funkci, která tým podle jména najde, nebo ho přidá na konec, a vrátí jeho index. Pozor: po <code>realloc</code> se pole může přesunout, takže si nepamatuj ukazatele na prvky přes volání, které může pole zvětšit. Skóre <code>"2:1"</code> přečteš jako <code>atoi(skore)</code> a <code>atoi(strchr(skore, ':') + 1)</code>.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-3/liga.c" download>liga.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char *name;
+    int points;
+    int scored;
+    int conceded;
+} Team;
+
+typedef struct {
+    Team *data;
+    int size;
+    int capacity;
+} Table;
+
+/* vrati index tymu s danym nazvem, pripadne ho prida na konec */
+int find_or_add(Table *t, const char *name) {
+    for (int i = 0; i &lt; t-&gt;size; i++) {
+        if (strcmp(t-&gt;data[i].name, name) == 0) return i;
+    }
+    if (t-&gt;size == t-&gt;capacity) {
+        t-&gt;capacity = t-&gt;capacity == 0 ? 4 : t-&gt;capacity * 2;
+        t-&gt;data = (Team *) realloc(t-&gt;data, t-&gt;capacity * sizeof(Team));
+    }
+    Team *team = &amp;t-&gt;data[t-&gt;size];
+    team-&gt;name = (char *) malloc(strlen(name) + 1);
+    strcpy(team-&gt;name, name);
+    team-&gt;points = 0;
+    team-&gt;scored = 0;
+    team-&gt;conceded = 0;
+    return t-&gt;size++;
+}
+
+int compare(const void *a, const void *b) {
+    const Team *x = (const Team *) a;
+    const Team *y = (const Team *) b;
+    if (x-&gt;points != y-&gt;points) return y-&gt;points - x-&gt;points;
+    int dx = x-&gt;scored - x-&gt;conceded;
+    int dy = y-&gt;scored - y-&gt;conceded;
+    if (dx != dy) return dy - dx;
+    if (x-&gt;scored != y-&gt;scored) return y-&gt;scored - x-&gt;scored;
+    return strcmp(x-&gt;name, y-&gt;name);
+}
+
+int main(void) {
+    Table t = {NULL, 0, 0};
+    char line[101];
+
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        char *home = strtok(line, ",");
+        char *away = strtok(NULL, ",");
+        char *score = strtok(NULL, "\n");
+        if (home == NULL || away == NULL || score == NULL) continue;
+
+        int g1 = atoi(score);
+        int g2 = atoi(strchr(score, ':') + 1);
+
+        int h = find_or_add(&amp;t, home);
+        int a = find_or_add(&amp;t, away);
+        t.data[h].scored += g1;  t.data[h].conceded += g2;
+        t.data[a].scored += g2;  t.data[a].conceded += g1;
+        if (g1 &gt; g2) t.data[h].points += 3;
+        else if (g1 &lt; g2) t.data[a].points += 3;
+        else { t.data[h].points += 1; t.data[a].points += 1; }
+    }
+
+    if (t.size == 0) {
+        printf("No matches\n");
+        return 0;
+    }
+
+    qsort(t.data, t.size, sizeof(Team), compare);
+    for (int i = 0; i &lt; t.size; i++) {
+        Team *x = &amp;t.data[i];
+        printf("%d. %s %d (%d:%d)\n", i + 1, x-&gt;name, x-&gt;points, x-&gt;scored, x-&gt;conceded);
+    }
+
+    for (int i = 0; i &lt; t.size; i++) free(t.data[i].name);
+    free(t.data);
+    return 0;
+}
+</pre></details>
+</section>
+
+<footer class="lesson"><p>Testy na všechny ukázkové běhy si můžeš pustit i u sebe, viz <a href="../jak-na-test.html#lokalne">Jak na test</a>.</p></footer>
+</main>
+<script src="../assets/upr.js?v=1"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

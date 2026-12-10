@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cvičný test 4: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=1">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="test-3.html">← Cvičný test 3</a> · <a href="../jak-na-test.html">Jak na test</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · cvičný závěrečný test 4</div>
+<h1>Cvičný test 4</h1>
+<p class="lede">Rekurze a dvojková soustava, funkce nad polem přes ukazatele a kalkulačka v postfixové notaci se zásobníkem. Tři úlohy, celkem 50 bodů, doporučený čas 120 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Jak na to:</b> každou úlohu piš do samostatného souboru <code>.c</code>, překládej s <code>gcc -g -fsanitize=address main.c -o program</code> a spouštěj s přesměrovaným vstupem. Výstup musí sedět <b>přesně</b>, včetně mezer a odřádkování. Nevypisuj nic navíc. Vstup je vždy ve formátu ze zadání, pokud zadání neříká jinak. VLA jsou zakázaná.</p>
+<p><button type="button" id="tstart" class="tbtn">Spustit stopky 120:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<section class="task" id="u1">
+<h2>Úloha 1: Dvojková soustava <span class="pts">10 b</span></h2>
+<div class="zad"><p>Program čte ze vstupu celá čísla až do konce vstupu. Pro každé nezáporné číslo vypíše řádek</p>
+<p><code>N -&gt; BIN (digit sum S, ones J)</code></p>
+<p>kde <code>BIN</code> je zápis čísla ve dvojkové soustavě bez úvodních nul (nula je <code>0</code>), <code>S</code> je ciferný součet v desítkové soustavě a <code>J</code> počet jedniček ve dvojkovém zápisu. Pro záporné číslo vypíše <code>N -&gt; invalid</code>.</p>
+<p>Každý výpočet napište jako samostatnou funkci. Dvojkový zápis vypisujte <b>rekurzivní</b> funkcí <code>void print_binary(int n)</code> (bez pomocného pole).</p></div>
+<h3>Ukázkové běhy</h3>
+<div class="run">
+<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">13 0 255 -5 1024
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">13 -&gt; 1101 (digit sum 4, ones 3)
+0 -&gt; 0 (digit sum 0, ones 0)
+255 -&gt; 11111111 (digit sum 12, ones 8)
+-5 -&gt; invalid
+1024 -&gt; 10000000000 (digit sum 7, ones 1)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">1
+7
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">1 -&gt; 1 (digit sum 1, ones 1)
+7 -&gt; 111 (digit sum 7, ones 3)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+<details class="recall"><summary>Nápověda</summary><p>Rekurze: nejdřív zavolej <code>print_binary(n / 2)</code> (jen když <code>n &gt;= 2</code>), až potom vypiš poslední bit <code>n % 2</code>. Tak se bity vypíšou ve správném pořadí.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-4/dvojkova.c" download>dvojkova.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+void print_binary(int n) {
+    if (n &gt;= 2) print_binary(n / 2);
+    putchar('0' + n % 2);
+}
+
+int digit_sum(int n) {
+    int s = 0;
+    while (n &gt; 0) {
+        s += n % 10;
+        n /= 10;
+    }
+    return s;
+}
+
+int count_ones(int n) {
+    int c = 0;
+    while (n &gt; 0) {
+        c += n % 2;
+        n /= 2;
+    }
+    return c;
+}
+
+int main(void) {
+    int n;
+    while (scanf("%d", &amp;n) == 1) {
+        if (n &lt; 0) {
+            printf("%d -&gt; invalid\n", n);
+            continue;
+        }
+        printf("%d -&gt; ", n);
+        print_binary(n);
+        printf(" (digit sum %d, ones %d)\n", digit_sum(n), count_ones(n));
+    }
+    return 0;
+}
+</pre></details>
+</section><section class="task" id="u2">
+<h2>Úloha 2: Unikátní prvky a rotace <span class="pts">15 b</span></h2>
+<div class="zad"><p>Program dostane parametrem příkazové řádky celé číslo <code>k</code> (jinak <code>Wrong parameters</code>, kód <code>1</code>). Ze vstupu načte <code>n</code> a pak <code>n</code> celých čísel do dynamicky alokovaného pole. Pokud <code>n</code> není kladné nebo čísel je méně, vypíše <code>Invalid input</code> a skončí s kódem <code>1</code>.</p>
+<ul>
+<li>Napište funkci <code>int remove_duplicates(int *array, int n)</code>, která v poli ponechá jen první výskyt každé hodnoty (pořadí zůstane zachované, prvky se posunou na začátek pole) a vrátí novou délku.</li>
+<li>Napište funkci <code>void rotate(int *array, int n, int k)</code>, která prvky cyklicky posune o <code>k</code> míst doprava (záporné <code>k</code> = doleva, <code>k</code> může být větší než <code>n</code>).</li>
+<li>Vypište <code>Unique:</code> a pole po odstranění duplicit, pak <code>Rotated:</code> a pole po rotaci, nakonec <code>Removed: X</code> (počet odstraněných prvků). Před každým číslem je jedna mezera.</li>
+</ul></div>
+<h3>Ukázkové běhy</h3>
+<div class="run">
+<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program 2</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">9
+4 7 4 1 9 7 7 2 1
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Unique: 4 7 1 9 2
+Rotated: 9 2 4 7 1
+Removed: 4
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 2</b> <code class="cmd">$ ./program -1</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">5
+1 2 3 4 5
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Unique: 1 2 3 4 5
+Rotated: 2 3 4 5 1
+Removed: 0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Příklad 3</b> <code class="cmd">$ ./program 12</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">3
+5 5 5
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">Unique: 5
+Rotated: 5
+Removed: 2
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+<details class="recall"><summary>Nápověda</summary><p>Pro odstranění duplicit použij dva indexy: čtecí <code>i</code> a zapisovací <code>length</code>. Prvek zapiš na <code>array[length++]</code>, jen když se ještě nevyskytuje v <code>array[0..length-1]</code>. Pro rotaci si <code>k</code> nejdřív převeď do rozsahu <code>0..n-1</code>.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-4/pole.c" download>pole.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+/* odstrani opakovane hodnoty (necha prvni vyskyt), vrati novou delku */
+int remove_duplicates(int *array, int n) {
+    int length = 0;
+    for (int i = 0; i &lt; n; i++) {
+        int seen = 0;
+        for (int j = 0; j &lt; length; j++) {
+            if (array[j] == array[i]) {
+                seen = 1;
+                break;
+            }
+        }
+        if (!seen) array[length++] = array[i];
+    }
+    return length;
+}
+
+/* cyklicky posun o k mist doprava (zaporne k = doleva) */
+void rotate(int *array, int n, int k) {
+    if (n == 0) return;
+    k = ((k % n) + n) % n;
+    int *tmp = (int *) malloc(n * sizeof(int));
+    for (int i = 0; i &lt; n; i++) tmp[(i + k) % n] = array[i];
+    for (int i = 0; i &lt; n; i++) array[i] = tmp[i];
+    free(tmp);
+}
+
+void print_array(const char *label, const int *array, int n) {
+    printf("%s:", label);
+    for (int i = 0; i &lt; n; i++) printf(" %d", array[i]);
+    printf("\n");
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2) {
+        printf("Wrong parameters\n");
+        return 1;
+    }
+    int k = atoi(argv[1]);
+
+    int n;
+    if (scanf("%d", &amp;n) != 1 || n &lt;= 0) {
+        printf("Invalid input\n");
+        return 1;
+    }
+    int *array = (int *) malloc(n * sizeof(int));
+    for (int i = 0; i &lt; n; i++) {
+        if (scanf("%d", &amp;array[i]) != 1) {
+            printf("Invalid input\n");
+            free(array);
+            return 1;
+        }
+    }
+
+    int length = remove_duplicates(array, n);
+    print_array("Unique", array, length);
+    rotate(array, length, k);
+    print_array("Rotated", array, length);
+    printf("Removed: %d\n", n - length);
+
+    free(array);
+    return 0;
+}
+</pre></details>
+</section><section class="task" id="u3">
+<h2>Úloha 3: Postfixová kalkulačka <span class="pts">25 b</span></h2>
+<div class="zad"><p>Program čte řádky až do EOF (max. 100 znaků). Každý řádek je výraz v postfixové notaci (RPN): tokeny jsou oddělené mezerami, token je buď celé číslo (může začínat <code>-</code>, např. <code>-3</code>), nebo operátor <code>+ - * /</code>. Prázdné řádky (nebo řádky jen z mezer) přeskočte, nic pro ně nevypisujte.</p>
+<p>Výraz vyhodnoťte pomocí zásobníku: číslo vložte na zásobník, operátor vezme dvě horní hodnoty (<code>b</code> = vrchol, <code>a</code> = pod ním) a vloží <code>a op b</code>. Dělení je celočíselné jako v C. Zásobník implementujte jako dynamicky rostoucí pole ve struktuře.</p>
+<p>Pro každý řádek vypište výsledek, nebo první nalezenou chybu:</p>
+<ul>
+<li><code>Error: not enough operands</code>, když operátor nemá dvě hodnoty,</li>
+<li><code>Error: division by zero</code>,</li>
+<li><code>Error: invalid token</code>, když token není číslo ani operátor,</li>
+<li><code>Error: too many operands</code>, když na konci nezbyla na zásobníku právě jedna hodnota.</li>
+</ul></div>
+<h3>Ukázkové běhy</h3>
+<div class="run">
+<div class="rh"><b>Příklad 1</b> <code class="cmd">$ ./program</code> <span class="exit">návratový kód 0</span></div>
+<div class="lbl">Vstup</div><pre class="io in">3 4 +
+5 1 2 + 4 * + 3 -
+2 3 4
+1 +
+4 0 /
+
+10 -3 /
+2 x +
+</pre>
+<div class="lbl">Očekávaný výstup</div><pre class="io out">7
+14
+Error: too many operands
+Error: not enough operands
+Error: division by zero
+-3
+Error: invalid token
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+<details class="recall"><summary>Nápověda</summary><p>Na konci řádku odstraň <code>'\n'</code>: <code>line[strcspn(line, "\n")] = '\0';</code>. Tokeny dostaneš přes <code>strtok(line, " ")</code>. Samotné <code>-</code> je operátor, <code>-3</code> je číslo, takže nejdřív zkontroluj, jestli je token číslo. Při chybě nezapomeň uvolnit zásobník.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/test-4/rpn.c" download>rpn.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    int *data;
+    int size;
+    int capacity;
+} Stack;
+
+void push(Stack *s, int x) {
+    if (s-&gt;size == s-&gt;capacity) {
+        s-&gt;capacity = s-&gt;capacity == 0 ? 8 : s-&gt;capacity * 2;
+        s-&gt;data = (int *) realloc(s-&gt;data, s-&gt;capacity * sizeof(int));
+    }
+    s-&gt;data[s-&gt;size++] = x;
+}
+
+int pop(Stack *s) {
+    return s-&gt;data[--s-&gt;size];
+}
+
+int is_number(const char *s) {
+    if (*s == '-') s++;
+    if (*s == '\0') return 0;
+    for (; *s != '\0'; s++) {
+        if (*s &lt; '0' || *s &gt; '9') return 0;
+    }
+    return 1;
+}
+
+/* vyhodnoti radek; vrati NULL pri uspechu, jinak text chyby */
+const char *evaluate(char *line, int *result) {
+    Stack s = {NULL, 0, 0};
+    const char *error = NULL;
+
+    for (char *tok = strtok(line, " "); tok != NULL; tok = strtok(NULL, " ")) {
+        if (is_number(tok)) {
+            push(&amp;s, atoi(tok));
+        } else if (strlen(tok) == 1 &amp;&amp; strchr("+-*/", tok[0]) != NULL) {
+            if (s.size &lt; 2) { error = "not enough operands"; break; }
+            int b = pop(&amp;s);
+            int a = pop(&amp;s);
+            if (tok[0] == '+') push(&amp;s, a + b);
+            else if (tok[0] == '-') push(&amp;s, a - b);
+            else if (tok[0] == '*') push(&amp;s, a * b);
+            else {
+                if (b == 0) { error = "division by zero"; break; }
+                push(&amp;s, a / b);
+            }
+        } else {
+            error = "invalid token";
+            break;
+        }
+    }
+
+    if (error == NULL &amp;&amp; s.size != 1) error = "too many operands";
+    if (error == NULL) *result = s.data[0];
+    free(s.data);
+    return error;
+}
+
+int main(void) {
+    char line[101];
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        line[strcspn(line, "\n")] = '\0';
+        if (strspn(line, " ") == strlen(line)) continue;   /* prazdny radek */
+
+        int result;
+        const char *error = evaluate(line, &amp;result);
+        if (error != NULL) printf("Error: %s\n", error);
+        else printf("%d\n", result);
+    }
+    return 0;
+}
+</pre></details>
+</section>
+
+<footer class="lesson"><p>Testy na všechny ukázkové běhy si můžeš pustit i u sebe, viz <a href="../jak-na-test.html#lokalne">Jak na test</a>.</p></footer>
+</main>
+<script src="../assets/upr.js?v=1"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

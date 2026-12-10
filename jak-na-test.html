@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jak na test: UPR</title>
+<link rel="stylesheet" href="assets/course.css?v=1">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="index.html">← Menu</a> · <a href="testy/test-1.html">Cvičný test 1 →</a></nav>
+<header class="lesson">
+<div class="kicker">UPR · návod</div>
+<h1>Jak na test</h1>
+<p class="lede">Na co si dát pozor, aby program prošel kontrolou, která porovnává výstup znak po znaku.</p>
+</header>
+
+<h2>Překlad a spuštění</h2>
+<pre class="io">gcc -g -fsanitize=address main.c -o program
+./program 10 4 &lt; vstup.txt</pre>
+<p><code>&lt; vstup.txt</code> pošle obsah souboru na standardní vstup, takže nemusíš data pořád psát ručně. Parametry příkazové řádky (<code>10 4</code>) píšeš za název programu, ty v souboru nejsou.</p>
+
+<h2>Nejčastější důvody, proč test neprojde</h2>
+<div class="box trap"><ul>
+<li><b>Výpis navíc.</b> Žádné „Zadej číslo:“ ani ladicí výpisy. Kontroluje se celý standardní výstup.</li>
+<li><b>Mezery a odřádkování.</b> Mezera na konci řádku nebo chybějící <code>\n</code> na konci je chyba. Porovnávací políčko u každého příkladu ti mezery ukáže jako <code>·</code> a tabulátor jako <code>→</code>.</li>
+<li><b>Návratový kód.</b> Při chybě parametrů zadání chce <code>return 1;</code> z <code>main</code>. Jinak <code>return 0;</code>.</li>
+<li><b>Přesné znění hlášek.</b> <code>Wrong parameters</code> není totéž co <code>Wrong parameters.</code> ani <code>wrong parameters</code>.</li>
+<li><b>Desetinná místa.</b> <code>%.2f</code> vypíše přesně dvě desetinná místa.</li>
+<li><b>Paměťové chyby.</b> Address sanitizer je najde za tebe. Každý <code>malloc</code> potřebuje svůj <code>free</code>.</li>
+<li><b>VLA.</b> <code>int pole[n];</code> s proměnnou <code>n</code> je zakázané. Použij <code>malloc</code>.</li>
+</ul></div>
+
+<h2>Vzory, které se v testech opakují</h2>
+<h3>Kontrola parametrů</h3>
+<pre class="io">if (argc != 3) {
+    printf("Wrong parameters\n");
+    return 1;
+}
+int n = atoi(argv[2]);</pre>
+<h3>Čtení řádků do konce vstupu</h3>
+<pre class="io">char line[101];   /* 100 znaků včetně \n, plus '\0' */
+while (fgets(line, sizeof(line), stdin) != NULL) {
+    line[strcspn(line, "\n")] = '\0';   /* odstranit \n */
+    ...
+}</pre>
+<h3>Rozdělení řádku podle čárky</h3>
+<pre class="io">char *name = strtok(line, ",");
+char *count = strtok(NULL, ",");    /* další část: NULL místo řetězce */</pre>
+<h3>Řetězec v dynamické paměti přesně na délku</h3>
+<pre class="io">item.name = (char *) malloc(strlen(name) + 1);   /* +1 pro '\0' */
+strcpy(item.name, name);
+...
+free(item.name);</pre>
+<h3>Dynamicky rostoucí pole</h3>
+<pre class="io">if (size == capacity) {
+    capacity = capacity == 0 ? 4 : capacity * 2;
+    data = (Team *) realloc(data, capacity * sizeof(Team));
+}
+data[size++] = novy;</pre>
+
+<h2 id="lokalne">Ukázkové testy u sebe</h2>
+<p>Všechny ukázkové běhy jsou i jako soubory ve složce <code>testy/</code> v repozitáři webu (každý test má <code>args</code>, <code>stdin</code>, <code>stdout</code> a <code>exitcode</code>). Stáhni si repozitář a spusť ve WSL:</p>
+<pre class="io">git clone https://github.com/MrAdikYT/upr-web
+cd upr-web/testy
+gcc -g -fsanitize=address ~/upr/sklad.c -o sklad
+./spust-testy.sh ./sklad test-1/sklad</pre>
+<p>Skript vypíše u každého testu <code>OK</code>, nebo <code>CHYBA</code> s rozdílem výstupů (řádky s <code>&lt;</code> jsou očekávané, s <code>&gt;</code> tvoje).</p>
+</main>
+<script src="assets/upr.js?v=1"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>
