@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velký test 1: Slovník: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=2">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="../jak-na-test.html">Jak na test</a> · <a href="velky-2.html">Velký test 2 →</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · velký test 1 · jedna úloha</div>
+<h1>Velký test 1: Slovník</h1>
+<p class="lede">Jedna úloha jako na midtermu: načtení textu, rozdělení na slova, dynamicky rostoucí pole struktur a zpracování dotazů. Jedna úloha, 10 bodů, 90 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
+<ul>
+<li>Řešení odevzdejte jako jeden soubor s koncovkou <code>.c</code>. Musí jít přeložit překladačem GCC na Linuxu. Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
+<li>Žádný řádek na vstupu nebude mít více než <code>70</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
+<li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
+<li>Vstup bude vždy ve formátu popsaném v zadání. Kontrolujte jen chyby, které zadání výslovně jmenuje.</li>
+<li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
+<li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
+<li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
+<li>Na test máte <code>90</code> minut, můžete získat maximálně <code>10</code> bodů. Povolená je jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+</ul>
+<p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
+<p><button type="button" id="tstart" class="tbtn" data-min="90">Spustit stopky 90:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<p class="dl"><a class="tbtn" href="velky-1.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
+
+<section class="task" id="u1">
+<h2>Slovník <span class="pts">10 b</span></h2>
+<div class="zad"><p>Vytvořte program, který ze standardního vstupu načte text, sestaví z něj slovník slov a potom odpovídá na dotazy.</p>
+<h4>1. Text</h4>
+<p>Program čte řádky textu, dokud nenarazí na řádek obsahující přesně <code>---</code>. Slovo je nejdelší souvislý úsek písmen anglické abecedy, všechno ostatní (mezery, interpunkce, číslice) slova odděluje. Velikost písmen se nerozlišuje, slova si ukládejte malými písmeny.</p>
+<ul>
+<li>Každé různé slovo uložte jen jednou spolu s počtem výskytů. Slova ukládejte do <b>dynamicky rostoucího pole</b> struktur, text slova alokujte přesně na <code>délka + 1</code> bajtů.</li>
+<li>Pořadí slov ve slovníku je pořadí jejich prvního výskytu v textu.</li>
+</ul>
+<h4>2. Dotazy</h4>
+<p>Za řádkem <code>---</code> následují až do konce vstupu dotazy, jeden na řádek:</p>
+<ul>
+<li><code>count &lt;slovo&gt;</code>: vypíše <code>&lt;slovo&gt;: &lt;počet výskytů&gt;</code>. Slovo vypište malými písmeny. Pokud ve slovníku není, počet je <code>0</code>.</li>
+<li><code>prefix &lt;p&gt;</code>: vypíše <code>prefix &lt;p&gt;:</code> a za něj všechna slova slovníku začínající na <code>p</code> (v pořadí slovníku), každé uvozené mezerou a oddělené čárkou, např. <code>prefix ca: cat, cats</code>. Pokud takové slovo není, vypíše <code>prefix &lt;p&gt;: none</code>. Prefix porovnávejte také malými písmeny.</li>
+<li><code>top</code>: vypíše nejčastější slovo jako <code>top: &lt;slovo&gt; (&lt;počet&gt;)</code>. Při shodě vyhrává slovo, které je ve slovníku dřív. Pokud je slovník prázdný, vypíše <code>top: none</code>.</li>
+<li>Cokoliv jiného (neznámý příkaz, chybějící nebo přebývající parametr): vypíše <code>Unknown command</code>.</li>
+<li>Prázdné řádky přeskočte.</li>
+</ul>
+<h4>3. Souhrn</h4>
+<p>Po zpracování všech dotazů vypište <code>Unique words: &lt;počet různých slov&gt;</code> a <code>Total words: &lt;počet všech slov v textu&gt;</code>. Na konci uvolněte všechnu paměť.</p></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 6 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "The cat and the dog.\nA cat, a CAT!\n\nDogs are not cats.\n---\ncount cat\ncount THE\ncount bird\nprefix ca\nprefix x\ntop\nhello\n", "stdout": "cat: 3\nthe: 2\nbird: 0\nprefix ca: cat, cats\nprefix x: none\ntop: cat (3)\nUnknown command\nUnique words: 9\nTotal words: 13\n", "code": 0}, {"args": [], "stdin": "---\ncount a\nprefix a\ntop\n", "stdout": "a: 0\nprefix a: none\ntop: none\nUnique words: 0\nTotal words: 0\n", "code": 0}, {"args": [], "stdin": "one two three two three three\n---\ntop\ncount\ncount two three\nprefix t\n\nprefix ON\n", "stdout": "top: three (3)\nUnknown command\nUnknown command\nprefix t: two, three\nprefix on: one\nUnique words: 3\nTotal words: 6\n", "code": 0}, {"args": [], "stdin": "C3PO and R2D2, x-y-z.\n---\nprefix\nprefix r\ncount d\ncount z\n", "stdout": "Unknown command\nprefix r: r\nd: 1\nz: 1\nUnique words: 8\nTotal words: 8\n", "code": 0}, {"args": [], "stdin": "aaa aa a\nAAA aa\n---\ntop\nprefix a\nprefix aa\nprefix aaaa\n", "stdout": "top: aaa (2)\nprefix a: aaa, aa, a\nprefix aa: aaa, aa\nprefix aaaa: none\nUnique words: 3\nTotal words: 5\n", "code": 0}, {"args": [], "stdin": "PrOgraM! tImE namE! rOOM teaCher, ScHooL.\neYe. ofFice.\n\ncity,\nwomAn car! Time TEaCher PoINT reason, hEaLTh pEOPLe!\nFather. sysTeM!\narea! head! foRCE work\npArty! war,\n\nthing\ndAy, healtH!\ntEam, rIght! pRogram. sysTem, REaSon lAW story\nmeMber, waY! hOUr, MoRnInG city, PrObleM!\n\nfaMIly, house morNinG, thing. Home! ENd monEy, LoT!\nfather\nstuDenT DAy. water! stAte\nparEnt! WAter Change\nfoRcE,\nMonth cOuNtRY point! MinutE WaR! part!\ncaSE ChiLD! niGht,\nGRoUp,\n\npoWer, way history face!\nyeAr. isSUe sIDe. moment\n---\ncount frieNd\nprefix cou\nprefix pr\ntop\ntop\ntop\ncount thing\ntop\nprefix sch\nprefix d\ntop\nprefix l\n", "stdout": "friend: 0\nprefix cou: country\nprefix pr: program, problem\ntop: program (2)\ntop: program (2)\ntop: program (2)\nthing: 2\ntop: program (2)\nprefix sch: school\nprefix d: day\ntop: program (2)\nprefix l: law, lot\nUnique words: 60\nTotal words: 76\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">The cat and the dog.
+A cat, a CAT!
+
+Dogs are not cats.
+---
+count cat
+count THE
+count bird
+prefix ca
+prefix x
+top
+hello
+</pre>
+<div class="lbl">stdout</div><pre class="io out">cat: 3
+the: 2
+bird: 0
+prefix ca: cat, cats
+prefix x: none
+top: cat (3)
+Unknown command
+Unique words: 9
+Total words: 13
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">---
+count a
+prefix a
+top
+</pre>
+<div class="lbl">stdout</div><pre class="io out">a: 0
+prefix a: none
+top: none
+Unique words: 0
+Total words: 0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">one two three two three three
+---
+top
+count
+count two three
+prefix t
+
+prefix ON
+</pre>
+<div class="lbl">stdout</div><pre class="io out">top: three (3)
+Unknown command
+Unknown command
+prefix t: two, three
+prefix on: one
+Unique words: 3
+Total words: 6
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (3)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">C3PO and R2D2, x-y-z.
+---
+prefix
+prefix r
+count d
+count z
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Unknown command
+prefix r: r
+d: 1
+z: 1
+Unique words: 8
+Total words: 8
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">aaa aa a
+AAA aa
+---
+top
+prefix a
+prefix aa
+prefix aaaa
+</pre>
+<div class="lbl">stdout</div><pre class="io out">top: aaa (2)
+prefix a: aaa, aa, a
+prefix aa: aaa, aa
+prefix aaaa: none
+Unique words: 3
+Total words: 5
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">PrOgraM! tImE namE! rOOM teaCher, ScHooL.
+eYe. ofFice.
+
+city,
+womAn car! Time TEaCher PoINT reason, hEaLTh pEOPLe!
+Father. sysTeM!
+area! head! foRCE work
+pArty! war,
+
+thing
+dAy, healtH!
+tEam, rIght! pRogram. sysTem, REaSon lAW story
+meMber, waY! hOUr, MoRnInG city, PrObleM!
+
+faMIly, house morNinG, thing. Home! ENd monEy, LoT!
+father
+stuDenT DAy. water! stAte
+parEnt! WAter Change
+foRcE,
+Month cOuNtRY point! MinutE WaR! part!
+caSE ChiLD! niGht,
+GRoUp,
+
+poWer, way history face!
+yeAr. isSUe sIDe. moment
+---
+count frieNd
+prefix cou
+prefix pr
+top
+top
+top
+count thing
+top
+prefix sch
+prefix d
+top
+prefix l
+</pre>
+<div class="lbl">stdout</div><pre class="io out">friend: 0
+prefix cou: country
+prefix pr: program, problem
+top: program (2)
+top: program (2)
+top: program (2)
+thing: 2
+top: program (2)
+prefix sch: school
+prefix d: day
+top: program (2)
+prefix l: law, lot
+Unique words: 60
+Total words: 76
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
+<details class="recall"><summary>Nápověda</summary><p>Řádek s <code>---</code> porovnej až po odstranění <code>'\\n'</code>. Slova z řádku vyber procházením znaků: písmena přidávej do pomocného pole <code>word</code>, a když přijde nepísmeno (nebo konec řádku), slovo ukonči <code>'\\0'</code> a přidej. Pro prefix se hodí <code>strncmp(slovo, p, strlen(p))</code>. Dotaz rozděl přes <code>strtok</code> a zkontroluj, jestli je třetí část <code>NULL</code>.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/velky-1/slova.c" download>slova.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;ctype.h&gt;
+
+typedef struct {
+    char *text;
+    int count;
+} Word;
+
+typedef struct {
+    Word *data;
+    int size;
+    int capacity;
+} Dictionary;
+
+int find_word(const Dictionary *d, const char *w) {
+    for (int i = 0; i &lt; d-&gt;size; i++) {
+        if (strcmp(d-&gt;data[i].text, w) == 0) return i;
+    }
+    return -1;
+}
+
+void add_word(Dictionary *d, const char *w) {
+    int i = find_word(d, w);
+    if (i &gt;= 0) {
+        d-&gt;data[i].count++;
+        return;
+    }
+    if (d-&gt;size == d-&gt;capacity) {
+        d-&gt;capacity = d-&gt;capacity == 0 ? 8 : d-&gt;capacity * 2;
+        d-&gt;data = (Word *) realloc(d-&gt;data, d-&gt;capacity * sizeof(Word));
+    }
+    d-&gt;data[d-&gt;size].text = (char *) malloc(strlen(w) + 1);
+    strcpy(d-&gt;data[d-&gt;size].text, w);
+    d-&gt;data[d-&gt;size].count = 1;
+    d-&gt;size++;
+}
+
+/* rozdeli radek na slova (useky pismen) a prida je do slovniku */
+void process_line(Dictionary *d, const char *line, int *total) {
+    char word[71];
+    int len = 0;
+    for (int i = 0; ; i++) {
+        if (isalpha((unsigned char) line[i])) {
+            word[len++] = (char) tolower((unsigned char) line[i]);
+        } else {
+            if (len &gt; 0) {
+                word[len] = '\0';
+                add_word(d, word);
+                (*total)++;
+                len = 0;
+            }
+            if (line[i] == '\0') break;
+        }
+    }
+}
+
+void to_lower(char *s) {
+    for (; *s != '\0'; s++) *s = (char) tolower((unsigned char) *s);
+}
+
+int main(void) {
+    Dictionary d = {NULL, 0, 0};
+    int total = 0;
+    char line[72];
+
+    /* 1. cast: text az po radek --- */
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        line[strcspn(line, "\n")] = '\0';
+        if (strcmp(line, "---") == 0) break;
+        process_line(&amp;d, line, &amp;total);
+    }
+
+    /* 2. cast: dotazy */
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        line[strcspn(line, "\n")] = '\0';
+        char *cmd = strtok(line, " ");
+        char *arg = strtok(NULL, " ");
+        char *extra = strtok(NULL, " ");
+        if (cmd == NULL) continue;   /* prazdny radek */
+
+        if (extra != NULL) {
+            printf("Unknown command\n");
+        } else if (strcmp(cmd, "count") == 0 &amp;&amp; arg != NULL) {
+            to_lower(arg);
+            int i = find_word(&amp;d, arg);
+            printf("%s: %d\n", arg, i &gt;= 0 ? d.data[i].count : 0);
+        } else if (strcmp(cmd, "prefix") == 0 &amp;&amp; arg != NULL) {
+            to_lower(arg);
+            printf("prefix %s:", arg);
+            int found = 0;
+            for (int i = 0; i &lt; d.size; i++) {
+                if (strncmp(d.data[i].text, arg, strlen(arg)) == 0) {
+                    printf("%s %s", found ? "," : "", d.data[i].text);
+                    found = 1;
+                }
+            }
+            printf("%s\n", found ? "" : " none");
+        } else if (strcmp(cmd, "top") == 0 &amp;&amp; arg == NULL) {
+            int best = -1;
+            for (int i = 0; i &lt; d.size; i++) {
+                if (best == -1 || d.data[i].count &gt; d.data[best].count) best = i;
+            }
+            if (best == -1) printf("top: none\n");
+            else printf("top: %s (%d)\n", d.data[best].text, d.data[best].count);
+        } else {
+            printf("Unknown command\n");
+        }
+    }
+
+    printf("Unique words: %d\n", d.size);
+    printf("Total words: %d\n", total);
+
+    for (int i = 0; i &lt; d.size; i++) free(d.data[i].text);
+    free(d.data);
+    return 0;
+}
+</pre></details>
+</section>
+</main>
+<script src="../assets/upr.js?v=2"></script>
+<script src="../assets/judge.js?v=2"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

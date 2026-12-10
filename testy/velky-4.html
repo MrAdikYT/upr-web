@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velký test 4: Parkoviště: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=2">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="velky-3.html">← Velký test 3</a> · <a href="../jak-na-test.html">Jak na test</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · velký test 4 · jedna úloha</div>
+<h1>Velký test 4: Parkoviště</h1>
+<p class="lede">Jedna úloha jako na midtermu: parametr příkazové řádky, zpracování času, dynamicky rostoucí pole a mazání z něj se zachováním pořadí. Jedna úloha, 10 bodů, 90 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
+<ul>
+<li>Řešení odevzdejte jako jeden soubor s koncovkou <code>.c</code>. Musí jít přeložit překladačem GCC na Linuxu. Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
+<li>Žádný řádek na vstupu nebude mít více než <code>70</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
+<li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
+<li>Vstup bude vždy ve formátu popsaném v zadání. Kontrolujte jen chyby, které zadání výslovně jmenuje.</li>
+<li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
+<li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
+<li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
+<li>Na test máte <code>90</code> minut, můžete získat maximálně <code>10</code> bodů. Povolená je jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+</ul>
+<p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
+<p><button type="button" id="tstart" class="tbtn" data-min="90">Spustit stopky 90:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<p class="dl"><a class="tbtn" href="velky-4.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
+
+<section class="task" id="u1">
+<h2>Parkoviště <span class="pts">10 b</span></h2>
+<div class="zad"><p>Vytvořte program, který eviduje auta na parkovišti a počítá parkovné.</p>
+<ul>
+<li>Program dostane jediný parametr příkazové řádky: cenu za hodinu (celé číslo), např. <code>./main 30</code>. Pokud parametr chybí nebo jich je víc, vypíše <code>Wrong parameters</code> a skončí s kódem <code>1</code>.</li>
+<li>Ze vstupu čte až do konce vstupu záznamy ve tvaru <code>HH:MM in &lt;SPZ&gt;</code> nebo <code>HH:MM out &lt;SPZ&gt;</code>. Časy jsou ze stejného dne a jdou chronologicky. SPZ neobsahuje mezery.</li>
+<li>Zaparkovaná auta držte v <b>dynamicky rostoucím poli</b> struktur (SPZ alokovaná přesně na <code>délka + 1</code> bajtů, čas příjezdu).</li>
+</ul>
+<p>Zpracování záznamů:</p>
+<ul>
+<li><code>in</code>: pokud auto už na parkovišti je, vypíše <code>Error: &lt;SPZ&gt; already parked</code>. Jinak ho přidá na konec pole a vypíše <code>&lt;SPZ&gt; parked</code>.</li>
+<li><code>out</code>: pokud auto na parkovišti není, vypíše <code>Error: &lt;SPZ&gt; not found</code>. Jinak spočítá dobu stání a parkovné: platí se každá započatá hodina, minimálně jedna. Vypíše <code>&lt;SPZ&gt; left after &lt;H&gt;h &lt;MM&gt;m, fee &lt;částka&gt;</code> (minuty vždy dvoumístně, např. <code>1h 05m</code>) a auto z pole odstraní tak, aby se <b>zachovalo pořadí</b> ostatních.</li>
+<li>Jiné řádky (prázdné, neúplné) přeskočte.</li>
+</ul>
+<p>Na konci vypíše <code>Still parked: &lt;počet&gt;</code>, pod tím SPZ všech aut, která zůstala, v pořadí příjezdu, každou jako <code>&lt;TAB&gt;&lt;SPZ&gt;</code>, a nakonec <code>Revenue: &lt;celkové parkovné&gt;</code>. Uvolněte všechnu paměť.</p></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 7 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": ["30"], "stdin": "08:00 in ABC123\n08:15 in XYZ789\n08:20 in ABC123\n09:00 out ABC123\n09:00 out QQQ\n10:16 out XYZ789\n10:30 in ABC123\n", "stdout": "ABC123 parked\nXYZ789 parked\nError: ABC123 already parked\nABC123 left after 1h 00m, fee 30\nError: QQQ not found\nXYZ789 left after 2h 01m, fee 90\nABC123 parked\nStill parked: 1\n\tABC123\nRevenue: 120\n", "code": 0}, {"args": [], "stdin": "", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["30", "40"], "stdin": "08:00 in A\n", "stdout": "Wrong parameters\n", "code": 1}, {"args": ["50"], "stdin": "", "stdout": "Still parked: 0\nRevenue: 0\n", "code": 0}, {"args": ["25"], "stdin": "07:00 in 1T2\n07:00 out 1T2\n07:05 in 2B3\n07:05 in 3C4\n07:05 in 4D5\n08:05 out 3C4\n09:06 out 2B3\n\n09:10 in\n23:59 out 4D5\n", "stdout": "1T2 parked\n1T2 left after 0h 00m, fee 25\n2B3 parked\n3C4 parked\n4D5 parked\n3C4 left after 1h 00m, fee 25\n2B3 left after 2h 01m, fee 75\n4D5 left after 16h 54m, fee 425\nStill parked: 0\nRevenue: 550\n", "code": 0}, {"args": ["1"], "stdin": "00:00 in P\n00:59 out P\n01:00 in P\n02:01 out P\n12:00 out P\n", "stdout": "P parked\nP left after 0h 59m, fee 1\nP parked\nP left after 1h 01m, fee 2\nError: P not found\nStill parked: 0\nRevenue: 3\n", "code": 0}, {"args": ["35"], "stdin": "06:40 in 9M6879\n06:43 in 8A9996\n07:09 out 8A9996\n07:59 in 4Z9137\n08:01 in 8A9996\n08:18 out 9M6879\n08:44 out 4Z9137\n08:44 out 8A9996\n09:01 in 5B5232\n09:23 in 9M6879\n09:32 in 4Z9137\n09:52 in 5B5232\n10:35 out 9M6879\n11:01 in 6T1217\n11:51 in 5B5232\n12:23 in 6T1217\n12:29 out 8A9996\n12:36 in 8A9996\n13:19 in 9M6879\n13:59 in 4Z9137\n", "stdout": "9M6879 parked\n8A9996 parked\n8A9996 left after 0h 26m, fee 35\n4Z9137 parked\n8A9996 parked\n9M6879 left after 1h 38m, fee 70\n4Z9137 left after 0h 45m, fee 35\n8A9996 left after 0h 43m, fee 35\n5B5232 parked\n9M6879 parked\n4Z9137 parked\nError: 5B5232 already parked\n9M6879 left after 1h 12m, fee 70\n6T1217 parked\nError: 5B5232 already parked\nError: 6T1217 already parked\nError: 8A9996 not found\n8A9996 parked\n9M6879 parked\nError: 4Z9137 already parked\nStill parked: 5\n\t5B5232\n\t4Z9137\n\t6T1217\n\t8A9996\n\t9M6879\nRevenue: 245\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main 30</code>
+<div class="lbl">stdin</div><pre class="io in">08:00 in ABC123
+08:15 in XYZ789
+08:20 in ABC123
+09:00 out ABC123
+09:00 out QQQ
+10:16 out XYZ789
+10:30 in ABC123
+</pre>
+<div class="lbl">stdout</div><pre class="io out">ABC123 parked
+XYZ789 parked
+Error: ABC123 already parked
+ABC123 left after 1h 00m, fee 30
+Error: QQQ not found
+XYZ789 left after 2h 01m, fee 90
+ABC123 parked
+Still parked: 1
+	ABC123
+Revenue: 120
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main 30 40</code> <span class="exit">návratový kód 1</span>
+<div class="lbl">stdin</div><pre class="io in">08:00 in A
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Wrong parameters
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (4)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main 50</code>
+<div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
+<div class="lbl">stdout</div><pre class="io out">Still parked: 0
+Revenue: 0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main 25</code>
+<div class="lbl">stdin</div><pre class="io in">07:00 in 1T2
+07:00 out 1T2
+07:05 in 2B3
+07:05 in 3C4
+07:05 in 4D5
+08:05 out 3C4
+09:06 out 2B3
+
+09:10 in
+23:59 out 4D5
+</pre>
+<div class="lbl">stdout</div><pre class="io out">1T2 parked
+1T2 left after 0h 00m, fee 25
+2B3 parked
+3C4 parked
+4D5 parked
+3C4 left after 1h 00m, fee 25
+2B3 left after 2h 01m, fee 75
+4D5 left after 16h 54m, fee 425
+Still parked: 0
+Revenue: 550
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main 1</code>
+<div class="lbl">stdin</div><pre class="io in">00:00 in P
+00:59 out P
+01:00 in P
+02:01 out P
+12:00 out P
+</pre>
+<div class="lbl">stdout</div><pre class="io out">P parked
+P left after 0h 59m, fee 1
+P parked
+P left after 1h 01m, fee 2
+Error: P not found
+Still parked: 0
+Revenue: 3
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main 35</code>
+<div class="lbl">stdin</div><pre class="io in">06:40 in 9M6879
+06:43 in 8A9996
+07:09 out 8A9996
+07:59 in 4Z9137
+08:01 in 8A9996
+08:18 out 9M6879
+08:44 out 4Z9137
+08:44 out 8A9996
+09:01 in 5B5232
+09:23 in 9M6879
+09:32 in 4Z9137
+09:52 in 5B5232
+10:35 out 9M6879
+11:01 in 6T1217
+11:51 in 5B5232
+12:23 in 6T1217
+12:29 out 8A9996
+12:36 in 8A9996
+13:19 in 9M6879
+13:59 in 4Z9137
+</pre>
+<div class="lbl">stdout</div><pre class="io out">9M6879 parked
+8A9996 parked
+8A9996 left after 0h 26m, fee 35
+4Z9137 parked
+8A9996 parked
+9M6879 left after 1h 38m, fee 70
+4Z9137 left after 0h 45m, fee 35
+8A9996 left after 0h 43m, fee 35
+5B5232 parked
+9M6879 parked
+4Z9137 parked
+Error: 5B5232 already parked
+9M6879 left after 1h 12m, fee 70
+6T1217 parked
+Error: 5B5232 already parked
+Error: 6T1217 already parked
+Error: 8A9996 not found
+8A9996 parked
+9M6879 parked
+Error: 4Z9137 already parked
+Still parked: 5
+	5B5232
+	4Z9137
+	6T1217
+	8A9996
+	9M6879
+Revenue: 245
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
+<details class="recall"><summary>Nápověda</summary><p>Čas <code>"08:45"</code> převeď na minuty od půlnoci: <code>atoi(s) * 60 + atoi(s + 3)</code>. Počet započatých hodin: <code>(minuty + 59) / 60</code>. Minuty dvoumístně vypíšeš přes <code>%02d</code>. Při mazání nejdřív uvolni SPZ, pak posuň zbytek pole o jedno doleva.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/velky-4/parkoviste.c" download>parkoviste.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char *plate;
+    int arrival;   /* minuty od pulnoci */
+} Car;
+
+typedef struct {
+    Car *data;
+    int size;
+    int capacity;
+} Parking;
+
+int find(const Parking *p, const char *plate) {
+    for (int i = 0; i &lt; p-&gt;size; i++) {
+        if (strcmp(p-&gt;data[i].plate, plate) == 0) return i;
+    }
+    return -1;
+}
+
+void add(Parking *p, const char *plate, int time) {
+    if (p-&gt;size == p-&gt;capacity) {
+        p-&gt;capacity = p-&gt;capacity == 0 ? 4 : p-&gt;capacity * 2;
+        p-&gt;data = (Car *) realloc(p-&gt;data, p-&gt;capacity * sizeof(Car));
+    }
+    p-&gt;data[p-&gt;size].plate = (char *) malloc(strlen(plate) + 1);
+    strcpy(p-&gt;data[p-&gt;size].plate, plate);
+    p-&gt;data[p-&gt;size].arrival = time;
+    p-&gt;size++;
+}
+
+/* odstrani auto na indexu i, zbytek posune doleva (zachova poradi) */
+void remove_at(Parking *p, int i) {
+    free(p-&gt;data[i].plate);
+    for (int k = i; k &lt; p-&gt;size - 1; k++) p-&gt;data[k] = p-&gt;data[k + 1];
+    p-&gt;size--;
+}
+
+int parse_time(const char *s) {
+    return atoi(s) * 60 + atoi(s + 3);   /* "HH:MM" */
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2) {
+        printf("Wrong parameters\n");
+        return 1;
+    }
+    int rate = atoi(argv[1]);
+
+    Parking p = {NULL, 0, 0};
+    int revenue = 0;
+    char line[72];
+
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        line[strcspn(line, "\n")] = '\0';
+        char *time = strtok(line, " ");
+        char *action = strtok(NULL, " ");
+        char *plate = strtok(NULL, " ");
+        if (time == NULL || action == NULL || plate == NULL) continue;
+        int t = parse_time(time);
+        int i = find(&amp;p, plate);
+
+        if (strcmp(action, "in") == 0) {
+            if (i &gt;= 0) {
+                printf("Error: %s already parked\n", plate);
+            } else {
+                add(&amp;p, plate, t);
+                printf("%s parked\n", plate);
+            }
+        } else if (strcmp(action, "out") == 0) {
+            if (i &lt; 0) {
+                printf("Error: %s not found\n", plate);
+            } else {
+                int minutes = t - p.data[i].arrival;
+                int hours = (minutes + 59) / 60;
+                if (hours &lt; 1) hours = 1;
+                int fee = hours * rate;
+                revenue += fee;
+                printf("%s left after %dh %02dm, fee %d\n", plate, minutes / 60, minutes % 60, fee);
+                remove_at(&amp;p, i);
+            }
+        }
+    }
+
+    printf("Still parked: %d\n", p.size);
+    for (int i = 0; i &lt; p.size; i++) printf("\t%s\n", p.data[i].plate);
+    printf("Revenue: %d\n", revenue);
+
+    for (int i = 0; i &lt; p.size; i++) free(p.data[i].plate);
+    free(p.data);
+    return 0;
+}
+</pre></details>
+</section>
+</main>
+<script src="../assets/upr.js?v=2"></script>
+<script src="../assets/judge.js?v=2"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

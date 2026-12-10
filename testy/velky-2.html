@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velký test 2: Banka: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=2">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="velky-1.html">← Velký test 1</a> · <a href="../jak-na-test.html">Jak na test</a> · <a href="velky-3.html">Velký test 3 →</a></nav>
+
+<header class="lesson">
+<div class="kicker">UPR · velký test 2 · jedna úloha</div>
+<h1>Velký test 2: Banka</h1>
+<p class="lede">Jedna úloha jako na midtermu: příkazy po řádcích, struktury účtů v dynamicky rostoucím poli, chybové hlášky a seřazený výpis. Jedna úloha, 10 bodů, 90 minut.</p>
+</header>
+
+<div class="box rule"><p><b>Poznámky k zadání a řešení</b></p>
+<ul>
+<li>Řešení odevzdejte jako jeden soubor s koncovkou <code>.c</code>. Musí jít přeložit překladačem GCC na Linuxu. Musí jít přeložit překladačem GCC na Linuxu.</li>
+<li>Veškeré načítání vstupu provádějte pomocí funkce <code>fgets</code>. Nekombinujte <code>scanf</code> a <code>fgets</code>.</li>
+<li>Žádný řádek na vstupu nebude mít více než <code>70</code> znaků (včetně znaku odřádkování). Veškerý text bude ve formátu ASCII.</li>
+<li>Dávejte si pozor na existenci znaku odřádkování v načteném řetězci!</li>
+<li>Vstup bude vždy ve formátu popsaném v zadání. Kontrolujte jen chyby, které zadání výslovně jmenuje.</li>
+<li>Výstup se porovnává přesně, včetně mezer a odřádkování. Nevypisujte nic navíc.</li>
+<li>Použití VLA je zakázáno. Ve vašem programu nesmí být paměťové chyby, používejte Address sanitizer nebo Valgrind.</li>
+<li>Nebojte se využívat funkce pro práci s řetězci ze standardní knihovny jazyka C.</li>
+<li>Na test máte <code>90</code> minut, můžete získat maximálně <code>10</code> bodů. Povolená je jen <a href="https://devdocs.io/c/">dokumentace C</a> a <a href="https://mrlvsb.github.io/upr-skripta">skripta UPR</a>.</li>
+</ul>
+<p><b>Užitečné funkce:</b> <code>fgets</code>, <code>atoi</code>, <code>atof</code>, <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, <code>strtok</code>, <code>strcspn</code>, <code>isalpha</code>, <code>toupper</code>, <code>tolower</code>, <code>malloc</code>, <code>realloc</code>, <code>free</code>, <code>qsort</code>.</p>
+<p><button type="button" id="tstart" class="tbtn" data-min="90">Spustit stopky 90:00</button> <span id="tclock" class="tclock"></span></p></div>
+
+<p class="dl"><a class="tbtn" href="velky-2.tar.gz" download>Download all tests</a> <span class="side">Archiv se všemi testy a skriptem <code>run-tests.sh</code>, návod je v <a href="../jak-na-test.html#lokalne">Jak na test</a>.</span></p>
+
+<section class="task" id="u1">
+<h2>Banka <span class="pts">10 b</span></h2>
+<div class="zad"><p>Vytvořte program, který simuluje jednoduchou banku. Ze standardního vstupu čte až do konce vstupu příkazy, každý na samostatném řádku. Části příkazu jsou oddělené jednou mezerou, jméno účtu obsahuje jen malá písmena, částky jsou nezáporná celá čísla.</p>
+<p>Účty ukládejte jako struktury do <b>dynamicky rostoucího pole</b>, jméno alokujte přesně na <code>délka + 1</code> bajtů.</p>
+<ul>
+<li><code>open &lt;jmeno&gt; &lt;castka&gt;</code>: založí účet s počátečním zůstatkem a vypíše <code>Opened &lt;jmeno&gt;</code>. Pokud účet už existuje, vypíše <code>Error: account &lt;jmeno&gt; exists</code>.</li>
+<li><code>deposit &lt;jmeno&gt; &lt;castka&gt;</code>: přičte částku a vypíše <code>&lt;jmeno&gt;: &lt;zůstatek&gt;</code>.</li>
+<li><code>withdraw &lt;jmeno&gt; &lt;castka&gt;</code>: odečte částku a vypíše <code>&lt;jmeno&gt;: &lt;zůstatek&gt;</code>. Pokud na účtu není dost peněz, nic nemění a vypíše <code>Error: insufficient funds</code>.</li>
+<li><code>transfer &lt;z&gt; &lt;na&gt; &lt;castka&gt;</code>: převede částku a vypíše <code>&lt;z&gt;: &lt;zůstatek&gt;, &lt;na&gt;: &lt;zůstatek&gt;</code>. Při nedostatku peněz vypíše <code>Error: insufficient funds</code>.</li>
+<li><code>report</code>: vypíše řádek <code>Report:</code> a pod ním všechny účty ve tvaru <code>&lt;TAB&gt;&lt;jmeno&gt; &lt;zůstatek&gt;</code>, seřazené sestupně podle zůstatku, při shodě vzestupně podle jména. Pořadí účtů v bance se tím nemění.</li>
+<li>Pokud příkaz odkazuje na neexistující účet, vypíše <code>Error: unknown account &lt;jmeno&gt;</code> (u <code>transfer</code> pro první neexistující z obou účtů). Tato chyba má přednost před nedostatkem peněz.</li>
+<li>Neznámý příkaz: <code>Unknown command</code>. Prázdné řádky přeskočte.</li>
+</ul>
+<p>Na konci vypište <code>Total: &lt;součet zůstatků všech účtů&gt;</code> a uvolněte všechnu paměť. <code>&lt;TAB&gt;</code> je znak tabulátoru.</p></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), nebo vlož kód. Web ho přeloží a pustí proti všem 7 testům, stejně jako Kelvin. Kód nikam neodchází, vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "open alice 100\nopen bob 50\nopen alice 5\ndeposit bob 25\nwithdraw alice 150\nwithdraw alice 30\ntransfer alice bob 20\ntransfer bob carol 1\nreport\nclose bob\n", "stdout": "Opened alice\nOpened bob\nError: account alice exists\nbob: 75\nError: insufficient funds\nalice: 70\nalice: 50, bob: 95\nError: unknown account carol\nReport:\n\tbob 95\n\talice 50\nUnknown command\nTotal: 145\n", "code": 0}, {"args": [], "stdin": "", "stdout": "Total: 0\n", "code": 0}, {"args": [], "stdin": "report\n", "stdout": "Report:\nTotal: 0\n", "code": 0}, {"args": [], "stdin": "deposit eva 10\nwithdraw eva 10\ntransfer eva adam 1\nopen adam 0\ntransfer adam eva 1\ntransfer adam adam 0\n", "stdout": "Error: unknown account eva\nError: unknown account eva\nError: unknown account eva\nOpened adam\nError: unknown account eva\nadam: 0, adam: 0\nTotal: 0\n", "code": 0}, {"args": [], "stdin": "open zoe 30\nopen ann 30\nopen max 70\n\nreport\nwithdraw max 70\nwithdraw max 1\nreport\n", "stdout": "Opened zoe\nOpened ann\nOpened max\nReport:\n\tmax 70\n\tann 30\n\tzoe 30\nmax: 0\nError: insufficient funds\nReport:\n\tann 30\n\tzoe 30\n\tmax 0\nTotal: 60\n", "code": 0}, {"args": [], "stdin": "open a 1\ntransfer a a 1\ntransfer a a 2\nOPEN b 1\nreport\n", "stdout": "Opened a\na: 1, a: 1\nError: insufficient funds\nUnknown command\nReport:\n\ta 1\nTotal: 1\n", "code": 0}, {"args": [], "stdin": "open anna 345\nopen boris 225\nopen cyril 261\nopen dana 221\nopen emil 162\ndeposit anna 141\ndeposit boris 142\nwithdraw filip 291\ndeposit boris 51\ndeposit emil 14\nwithdraw dana 189\nreport\nreport\nwithdraw gita 18\nreport\ntransfer gita cyril 38\nwithdraw filip 23\ntransfer gita anna 24\ndeposit cyril 14\ntransfer boris dana 154\nreport\ndeposit filip 18\nreport\nwithdraw boris 20\ntransfer dana emil 51\nreport\nreport\ntransfer cyril emil 144\nwithdraw emil 205\nwithdraw emil 275\nreport\n", "stdout": "Opened anna\nOpened boris\nOpened cyril\nOpened dana\nOpened emil\nanna: 486\nboris: 367\nError: unknown account filip\nboris: 418\nemil: 176\ndana: 32\nReport:\n\tanna 486\n\tboris 418\n\tcyril 261\n\temil 176\n\tdana 32\nReport:\n\tanna 486\n\tboris 418\n\tcyril 261\n\temil 176\n\tdana 32\nError: unknown account gita\nReport:\n\tanna 486\n\tboris 418\n\tcyril 261\n\temil 176\n\tdana 32\nError: unknown account gita\nError: unknown account filip\nError: unknown account gita\ncyril: 275\nboris: 264, dana: 186\nReport:\n\tanna 486\n\tcyril 275\n\tboris 264\n\tdana 186\n\temil 176\nError: unknown account filip\nReport:\n\tanna 486\n\tcyril 275\n\tboris 264\n\tdana 186\n\temil 176\nboris: 244\ndana: 135, emil: 227\nReport:\n\tanna 486\n\tcyril 275\n\tboris 244\n\temil 227\n\tdana 135\nReport:\n\tanna 486\n\tcyril 275\n\tboris 244\n\temil 227\n\tdana 135\ncyril: 131, emil: 371\nemil: 166\nError: insufficient funds\nReport:\n\tanna 486\n\tboris 244\n\temil 166\n\tdana 135\n\tcyril 131\nTotal: 1162\n", "code": 0}]</script>
+</div>
+<h3>Testy</h3>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">open alice 100
+open bob 50
+open alice 5
+deposit bob 25
+withdraw alice 150
+withdraw alice 30
+transfer alice bob 20
+transfer bob carol 1
+report
+close bob
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Opened alice
+Opened bob
+Error: account alice exists
+bob: 75
+Error: insufficient funds
+alice: 70
+alice: 50, bob: 95
+Error: unknown account carol
+Report:
+	bob 95
+	alice 50
+Unknown command
+Total: 145
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in empty">(empty)</pre>
+<div class="lbl">stdout</div><pre class="io out">Total: 0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">report
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Report:
+Total: 0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><details class="more"><summary>Další testy (4)</summary><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">deposit eva 10
+withdraw eva 10
+transfer eva adam 1
+open adam 0
+transfer adam eva 1
+transfer adam adam 0
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Error: unknown account eva
+Error: unknown account eva
+Error: unknown account eva
+Opened adam
+Error: unknown account eva
+adam: 0, adam: 0
+Total: 0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">open zoe 30
+open ann 30
+open max 70
+
+report
+withdraw max 70
+withdraw max 1
+report
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Opened zoe
+Opened ann
+Opened max
+Report:
+	max 70
+	ann 30
+	zoe 30
+max: 0
+Error: insufficient funds
+Report:
+	ann 30
+	zoe 30
+	max 0
+Total: 60
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">open a 1
+transfer a a 1
+transfer a a 2
+OPEN b 1
+report
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Opened a
+a: 1, a: 1
+Error: insufficient funds
+Unknown command
+Report:
+	a 1
+Total: 1
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">open anna 345
+open boris 225
+open cyril 261
+open dana 221
+open emil 162
+deposit anna 141
+deposit boris 142
+withdraw filip 291
+deposit boris 51
+deposit emil 14
+withdraw dana 189
+report
+report
+withdraw gita 18
+report
+transfer gita cyril 38
+withdraw filip 23
+transfer gita anna 24
+deposit cyril 14
+transfer boris dana 154
+report
+deposit filip 18
+report
+withdraw boris 20
+transfer dana emil 51
+report
+report
+transfer cyril emil 144
+withdraw emil 205
+withdraw emil 275
+report
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Opened anna
+Opened boris
+Opened cyril
+Opened dana
+Opened emil
+anna: 486
+boris: 367
+Error: unknown account filip
+boris: 418
+emil: 176
+dana: 32
+Report:
+	anna 486
+	boris 418
+	cyril 261
+	emil 176
+	dana 32
+Report:
+	anna 486
+	boris 418
+	cyril 261
+	emil 176
+	dana 32
+Error: unknown account gita
+Report:
+	anna 486
+	boris 418
+	cyril 261
+	emil 176
+	dana 32
+Error: unknown account gita
+Error: unknown account filip
+Error: unknown account gita
+cyril: 275
+boris: 264, dana: 186
+Report:
+	anna 486
+	cyril 275
+	boris 264
+	dana 186
+	emil 176
+Error: unknown account filip
+Report:
+	anna 486
+	cyril 275
+	boris 264
+	dana 186
+	emil 176
+boris: 244
+dana: 135, emil: 227
+Report:
+	anna 486
+	cyril 275
+	boris 244
+	emil 227
+	dana 135
+Report:
+	anna 486
+	cyril 275
+	boris 244
+	emil 227
+	dana 135
+cyril: 131, emil: 371
+emil: 166
+Error: insufficient funds
+Report:
+	anna 486
+	boris 244
+	emil 166
+	dana 135
+	cyril 131
+Total: 1162
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div></details>
+<details class="recall"><summary>Nápověda</summary><p>Napiš si funkci, která najde účet podle jména a vrátí ukazatel na něj nebo <code>NULL</code>. Pro <code>report</code> si udělej kopii pole (<code>malloc</code> + <code>memcpy</code>) a tu seřaď přes <code>qsort</code>, jména se kopírovat nemusí, stačí ukazatele.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/velky-2/banka.c" download>banka.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char *name;
+    int balance;
+} Account;
+
+typedef struct {
+    Account *data;
+    int size;
+    int capacity;
+} Bank;
+
+Account *find(Bank *b, const char *name) {
+    for (int i = 0; i &lt; b-&gt;size; i++) {
+        if (strcmp(b-&gt;data[i].name, name) == 0) return &amp;b-&gt;data[i];
+    }
+    return NULL;
+}
+
+void open_account(Bank *b, const char *name, int amount) {
+    if (b-&gt;size == b-&gt;capacity) {
+        b-&gt;capacity = b-&gt;capacity == 0 ? 4 : b-&gt;capacity * 2;
+        b-&gt;data = (Account *) realloc(b-&gt;data, b-&gt;capacity * sizeof(Account));
+    }
+    b-&gt;data[b-&gt;size].name = (char *) malloc(strlen(name) + 1);
+    strcpy(b-&gt;data[b-&gt;size].name, name);
+    b-&gt;data[b-&gt;size].balance = amount;
+    b-&gt;size++;
+}
+
+int compare(const void *x, const void *y) {
+    const Account *a = (const Account *) x;
+    const Account *c = (const Account *) y;
+    if (a-&gt;balance != c-&gt;balance) return c-&gt;balance - a-&gt;balance;
+    return strcmp(a-&gt;name, c-&gt;name);
+}
+
+int main(void) {
+    Bank bank = {NULL, 0, 0};
+    char line[72];
+
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        line[strcspn(line, "\n")] = '\0';
+        char *cmd = strtok(line, " ");
+        if (cmd == NULL) continue;
+
+        if (strcmp(cmd, "open") == 0) {
+            char *name = strtok(NULL, " ");
+            int amount = atoi(strtok(NULL, " "));
+            if (find(&amp;bank, name) != NULL) {
+                printf("Error: account %s exists\n", name);
+            } else {
+                open_account(&amp;bank, name, amount);
+                printf("Opened %s\n", name);
+            }
+        } else if (strcmp(cmd, "deposit") == 0 || strcmp(cmd, "withdraw") == 0) {
+            char *name = strtok(NULL, " ");
+            int amount = atoi(strtok(NULL, " "));
+            Account *a = find(&amp;bank, name);
+            if (a == NULL) {
+                printf("Error: unknown account %s\n", name);
+            } else if (cmd[0] == 'w' &amp;&amp; a-&gt;balance &lt; amount) {
+                printf("Error: insufficient funds\n");
+            } else {
+                a-&gt;balance += cmd[0] == 'd' ? amount : -amount;
+                printf("%s: %d\n", a-&gt;name, a-&gt;balance);
+            }
+        } else if (strcmp(cmd, "transfer") == 0) {
+            char *from = strtok(NULL, " ");
+            char *to = strtok(NULL, " ");
+            int amount = atoi(strtok(NULL, " "));
+            Account *a = find(&amp;bank, from);
+            Account *b = find(&amp;bank, to);
+            if (a == NULL) {
+                printf("Error: unknown account %s\n", from);
+            } else if (b == NULL) {
+                printf("Error: unknown account %s\n", to);
+            } else if (a-&gt;balance &lt; amount) {
+                printf("Error: insufficient funds\n");
+            } else {
+                a-&gt;balance -= amount;
+                b-&gt;balance += amount;
+                printf("%s: %d, %s: %d\n", a-&gt;name, a-&gt;balance, b-&gt;name, b-&gt;balance);
+            }
+        } else if (strcmp(cmd, "report") == 0) {
+            /* radime kopii, aby se nezmenilo poradi v bance */
+            Account *copy = (Account *) malloc((bank.size + 1) * sizeof(Account));
+            if (bank.size &gt; 0) memcpy(copy, bank.data, bank.size * sizeof(Account));
+            qsort(copy, bank.size, sizeof(Account), compare);
+            printf("Report:\n");
+            for (int i = 0; i &lt; bank.size; i++) {
+                printf("\t%s %d\n", copy[i].name, copy[i].balance);
+            }
+            free(copy);
+        } else {
+            printf("Unknown command\n");
+        }
+    }
+
+    int total = 0;
+    for (int i = 0; i &lt; bank.size; i++) total += bank.data[i].balance;
+    printf("Total: %d\n", total);
+
+    for (int i = 0; i &lt; bank.size; i++) free(bank.data[i].name);
+    free(bank.data);
+    return 0;
+}
+</pre></details>
+</section>
+</main>
+<script src="../assets/upr.js?v=2"></script>
+<script src="../assets/judge.js?v=2"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

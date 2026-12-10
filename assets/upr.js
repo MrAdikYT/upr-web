@@ -7,7 +7,7 @@
       const t0 = Date.now();
       clearInterval(iv);
       iv = setInterval(() => {
-        const s = 120 * 60 - Math.floor((Date.now() - t0) / 1000);
+        const s = (Number(start.dataset.min) || 120) * 60 - Math.floor((Date.now() - t0) / 1000);
         const el = document.getElementById('tclock');
         if (s <= 0) { el.textContent = 'Čas vypršel'; clearInterval(iv); return; }
         el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
