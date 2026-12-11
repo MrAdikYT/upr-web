@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ukazatele: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=4">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="argumenty.html">Argumenty →</a></nav>
+<header class="lesson">
+<div class="kicker">UPR · výuka 1</div>
+<h1>Ukazatele</h1>
+<p class="lede">Co je adresa a ukazatel, jak přes ukazatel měnit proměnné ve funkcích a jak souvisí ukazatele s poli a řetězci.</p>
+</header>
+<div class="box rule"><p><b>Co se tady naučíš</b></p><ul>
+<li>co je adresa a ukazatel a co dělají operátory <code>&amp;</code> a <code>*</code>,</li>
+<li>jak funkce přes ukazatel změní proměnnou volajícího nebo vrátí víc výsledků,</li>
+<li>jak spolu souvisí ukazatele a pole a co je aritmetika ukazatelů,</li>
+<li>jak procházet řetězec ukazatelem a čeho se vyvarovat (NULL, neinicializovaný ukazatel, adresa lokální proměnné).</li>
+</ul></div>
+<h2>1. Adresa proměnné</h2>
+<p>Paměť počítače si můžeš představit jako dlouhou řadu očíslovaných přihrádek po jednom bajtu. Číslo přihrádky je <b>adresa</b>. Každá proměnná leží někde v paměti, takže má svou adresu. <code>int</code> zabírá obvykle 4 bajty za sebou a jeho adresa je adresa prvního z nich.</p>
+<pre class="code">int vek = 20;
+int body = 7;
+</pre><p>V paměti to může vypadat třeba takhle (adresy jsou smyšlené, skutečné budou při každém spuštění jiné):</p>
+<table><tr><th>adresa</th><th>proměnná</th><th>hodnota</th></tr>
+<tr><td><code>1000</code></td><td><code>vek</code></td><td>20</td></tr>
+<tr><td><code>1004</code></td><td><code>body</code></td><td>7</td></tr>
+</table>
+<p>Adresu proměnné získáš operátorem <code>&amp;</code>: <code>&amp;vek</code> je 1000. Vypsat ji jde přes <code>printf("%p", (void *) &amp;vek);</code>, ale v testech to potřebovat nebudeš. Důležité je pochopit, že adresa je obyčejné číslo, které říká, <b>kde</b> hodnota leží.</p>
+<h2>2. Ukazatel</h2>
+<p><b>Ukazatel</b> je proměnná, do které se ukládá adresa. Typ ukazatele říká, na co ukazuje: <code>int *</code> je ukazatel na <code>int</code>, <code>char *</code> ukazatel na <code>char</code>.</p>
+<pre class="code">int vek = 20;
+int *p = &amp;vek;   /* p obsahuje adresu promenne vek */
+</pre><p>Hvězdička se v C používá ve dvou významech a to plete:</p>
+<table><tr><th>kde</th><th>zápis</th><th>význam</th></tr>
+<tr><td>v deklaraci</td><td><code>int *p</code></td><td>„p je ukazatel na int“</td></tr>
+<tr><td>ve výrazu</td><td><code>*p</code></td><td>„hodnota na adrese, která je v p“ (dereference)</td></tr>
+</table>
+<p>Přes <code>*p</code> můžeš hodnotu číst i měnit. Měníš tím přímo proměnnou, na kterou <code>p</code> ukazuje:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int vek = 20;
+    int *p = &amp;vek;
+
+    printf(&quot;vek = %d, *p = %d\n&quot;, vek, *p);
+    *p = 21;
+    printf(&quot;vek = %d, *p = %d\n&quot;, vek, *p);
+    vek = 30;
+    printf(&quot;vek = %d, *p = %d\n&quot;, vek, *p);
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+vek = 20, *p = 20
+vek = 21, *p = 21
+vek = 30, *p = 30
+</pre><p><code>vek</code> a <code>*p</code> jsou dvě jména pro stejnou přihrádku v paměti. Proto změna jednoho je vidět i přes druhé.</p>
+<p>Ukazatel se dá přesměrovat jinam. Projdeme si krátký program řádek po řádku:</p>
+<pre class="code">int a = 1, b = 2;
+int *p = &amp;a;
+*p = 10;
+p = &amp;b;
+*p = *p + 5;
+</pre><table><tr><th>po řádku</th><th><code>a</code></th><th><code>b</code></th><th><code>p</code> ukazuje na</th></tr>
+<tr><td><code>int *p = &amp;a;</code></td><td>1</td><td>2</td><td><code>a</code></td></tr>
+<tr><td><code>*p = 10;</code></td><td>10</td><td>2</td><td><code>a</code></td></tr>
+<tr><td><code>p = &amp;b;</code></td><td>10</td><td>2</td><td><code>b</code></td></tr>
+<tr><td><code>*p = *p + 5;</code></td><td>10</td><td>7</td><td><code>b</code></td></tr>
+</table>
+<p>Všimni si rozdílu: <code>p = &amp;b;</code> (bez hvězdičky) mění, <b>kam</b> ukazatel ukazuje. <code>*p = ...</code> (s hvězdičkou) mění hodnotu, <b>na kterou</b> ukazuje.</p>
+<details class="recall"><summary>Zkus si: Co vypíše <code>int x = 5; int *q = &amp;x; *q = *q * 2; printf("%d", x);</code>?</summary><p><code>10</code>. <code>q</code> ukazuje na <code>x</code>, takže <code>*q = *q * 2</code> zdvojnásobí přímo <code>x</code>.</p></details>
+<h2>3. Ukazatel jako parametr funkce</h2>
+<p>V C se parametry předávají <b>hodnotou</b>: funkce dostane kopii. Proto tahle funkce nic neprohodí:</p>
+<pre class="code">void prohod_spatne(int a, int b)
+{
+    int tmp = a;
+    a = b;
+    b = tmp;      /* prohodi jen kopie */
+}
+</pre><p>Když funkci místo hodnot předáš <b>adresy</b>, může přes ně sáhnout na původní proměnné:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+void prohod(int *a, int *b)
+{
+    int tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
+
+int main(void)
+{
+    int x = 3, y = 8;
+    prohod(&amp;x, &amp;y);
+    printf(&quot;x = %d, y = %d\n&quot;, x, y);
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+x = 8, y = 3
+</pre><p>Tohle je ten samý důvod, proč se ve <code>scanf</code> píše <code>&amp;x</code>: funkce potřebuje vědět, kam má načtenou hodnotu zapsat.</p>
+<h3>Víc výsledků z jedné funkce</h3>
+<p>Funkce může vrátit přes <code>return</code> jen jednu hodnotu. Když jich potřebuješ víc, předáš jí ukazatele, kam je má zapsat. Takovým parametrům se říká <b>výstupní</b>:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+void rozloz_cas(int sekundy, int *h, int *m, int *s)
+{
+    *h = sekundy / 3600;
+    *m = sekundy / 60 % 60;
+    *s = sekundy % 60;
+}
+
+int main(void)
+{
+    int h, m, s;
+    rozloz_cas(4000, &amp;h, &amp;m, &amp;s);
+    printf(&quot;%02d:%02d:%02d\n&quot;, h, m, s);
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+01:06:40
+</pre><details class="recall"><summary>Zkus si: Funkce má hlavičku <code>void zdvojnasob(int *x)</code>. Jak ji zavoláš, aby zdvojnásobila proměnnou <code>int n</code>, a jak bude vypadat její tělo?</summary><p>Volání <code>zdvojnasob(&amp;n);</code>, tělo <code>*x = *x * 2;</code> (nebo <code>*x *= 2;</code>).</p></details>
+<h2>4. Ukazatele a pole</h2>
+<p>Prvky pole leží v paměti těsně za sebou. Když použiješ název pole ve výrazu, chová se jako <b>ukazatel na první prvek</b>:</p>
+<pre class="code">int cisla[4] = { 10, 20, 30, 40 };
+int *p = cisla;        /* totez jako &amp;cisla[0] */
+</pre><p>K ukazateli můžeš přičíst celé číslo. <code>p + 1</code> neznamená „o bajt dál“, ale „o jeden <b>prvek</b> dál“. U <code>int</code> se adresa posune o 4 bajty. Tomu se říká <b>aritmetika ukazatelů</b>.</p>
+<table><tr><th>výraz</th><th>totéž jako</th><th>hodnota</th></tr>
+<tr><td><code>*p</code></td><td><code>cisla[0]</code></td><td>10</td></tr>
+<tr><td><code>*(p + 2)</code></td><td><code>cisla[2]</code></td><td>30</td></tr>
+<tr><td><code>p[3]</code></td><td><code>cisla[3]</code></td><td>40</td></tr>
+</table>
+<p>Zápis <code>p[i]</code> je jen zkratka za <code>*(p + i)</code>. Proto s ukazatelem pracuješ úplně stejně jako s polem, a proto funguje i <code>malloc</code> v <a href="dynamicka-pamet.html">dynamické alokaci</a>.</p>
+<h3>Pole jako parametr funkce</h3>
+<p>Když předáš pole funkci, předá se jen ukazatel na první prvek. Funkce proto <b>nezná velikost</b> pole a musíš jí ji poslat zvlášť. Zápisy <code>int pole[]</code> a <code>int *pole</code> v parametru znamenají totéž:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int soucet(const int *pole, int n)
+{
+    int s = 0;
+    for (int i = 0; i &lt; n; i++) {
+        s += pole[i];
+    }
+    return s;
+}
+
+void vynuluj_zaporne(int *pole, int n)
+{
+    for (int *p = pole; p &lt; pole + n; p++) {
+        if (*p &lt; 0) {
+            *p = 0;
+        }
+    }
+}
+
+int main(void)
+{
+    int data[] = { 4, -1, 7, -3, 2 };
+    int n = sizeof(data) / sizeof(data[0]);
+
+    printf(&quot;soucet: %d\n&quot;, soucet(data, n));
+    vynuluj_zaporne(data, n);
+    printf(&quot;po uprave: %d\n&quot;, soucet(data, n));
+    printf(&quot;od tretiho prvku: %d\n&quot;, soucet(data + 2, n - 2));
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+soucet: 9
+po uprave: 13
+od tretiho prvku: 9
+</pre><p>Co si z toho vzít:</p>
+<ul>
+<li>Funkce dostala ukazatel, takže <code>vynuluj_zaporne</code> mění <b>původní</b> pole. Pole se nekopíruje.</li>
+<li><code>const int *</code> slibuje, že funkce prvky jen čte.</li>
+<li>Druhá funkce prochází pole ukazatelem: <code>p</code> začne na prvním prvku a posouvá se, dokud nedojde na <code>pole + n</code>, tedy těsně za konec.</li>
+<li><code>data + 2</code> je ukazatel na třetí prvek. Funkci tak předáš jen část pole.</li>
+</ul>
+<div class="box trap"><p><b>Pozor na sizeof:</b> <code>sizeof(data) / sizeof(data[0])</code> dá počet prvků jen tam, kde je <code>data</code> opravdové pole. Uvnitř funkce je <code>pole</code> ukazatel a <code>sizeof(pole)</code> je velikost ukazatele (typicky 8), ne pole.</p></div>
+<details class="recall"><summary>Zkus si: Ukazatel <code>int *p</code> ukazuje na <code>pole[1]</code>. Na který prvek ukazuje <code>p + 3</code> a co je <code>p[-1]</code>?</summary><p><code>p + 3</code> ukazuje na <code>pole[4]</code>. <code>p[-1]</code> je <code>*(p - 1)</code>, tedy <code>pole[0]</code>.</p></details>
+<h2>5. Řetězce a ukazatele</h2>
+<p>Řetězec je pole znaků zakončené <code>'\0'</code>. Funkce jako <code>strlen</code> nebo <code>printf("%s")</code> dostanou jen ukazatel na první znak a jdou dál, dokud nenarazí na <code>'\0'</code>. Tak vypadá vlastní <code>strlen</code>:</p>
+<pre class="code">int delka(const char *s)
+{
+    const char *p = s;
+    while (*p != &#x27;\0&#x27;) {
+        p++;
+    }
+    return p - s;     /* rozdil ukazatelu = pocet prvku mezi nimi */
+}
+</pre><p>Odečtením dvou ukazatelů do stejného pole dostaneš, kolik prvků je mezi nimi. Pro <code>"ahoj"</code> skončí <code>p</code> na <code>'\0'</code>, 4 znaky za začátkem.</p>
+<p>Ukazatelem můžeš řetězec i upravovat. Tahle funkce převede text na velká písmena přímo v původním poli:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;ctype.h&gt;
+
+void na_velka(char *s)
+{
+    for (; *s != &#x27;\0&#x27;; s++) {
+        *s = (char) toupper((unsigned char) *s);
+    }
+}
+
+int main(void)
+{
+    char text[] = &quot;Ahoj, svete!&quot;;
+    na_velka(text);
+    printf(&quot;%s\n&quot;, text);
+    printf(&quot;%s\n&quot;, text + 6);    /* od sedmeho znaku dal */
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+AHOJ, SVETE!
+SVETE!
+</pre><div class="box trap"><p><b>Pole versus řetězcový literál:</b> <code>char text[] = "Ahoj";</code> vytvoří vlastní pole, které můžeš měnit. <code>char *text = "Ahoj";</code> jen ukazuje na text uložený v programu a jeho změna program shodí. Pro text, který se bude měnit, používej pole (nebo <code>malloc</code>). Pro literál piš raději <code>const char *</code>.</p></div>
+<h2>6. NULL a nebezpečné ukazatele</h2>
+<p><code>NULL</code> je speciální hodnota, která znamená „neukazuje nikam“. Vracejí ji třeba <code>fgets</code> na konci vstupu, <code>strtok</code>, když už nejsou další slova, nebo <code>malloc</code>, když dojde paměť. Před dereferencí takový ukazatel vždycky zkontroluj:</p>
+<pre class="code">char *slovo = strtok(radek, &quot; \n&quot;);
+if (slovo != NULL) {
+    printf(&quot;%s\n&quot;, slovo);
+}
+</pre><table><tr><th>chyba</th><th>příklad</th><th>proč je to špatně</th></tr>
+<tr><td>dereference NULL</td><td><code>int *p = NULL; *p = 5;</code></td><td>na adrese 0 nic není, program spadne</td></tr>
+<tr><td>neinicializovaný ukazatel</td><td><code>int *p; *p = 5;</code></td><td><code>p</code> obsahuje náhodnou adresu, zapíšeš kamkoli</td></tr>
+<tr><td>adresa lokální proměnné z funkce</td><td><code>int *f(void) { int x = 5; return &amp;x; }</code></td><td><code>x</code> po skončení funkce zanikne, ukazatel míří do neplatné paměti</td></tr>
+<tr><td>za konec pole</td><td><code>int a[3]; int *p = a; p[3] = 1;</code></td><td>platné indexy jsou 0 až 2</td></tr>
+</table>
+<p>Pokud funkce potřebuje vrátit paměť, která přežije její konec, musí ji alokovat přes <code>malloc</code>. To je téma <a href="dynamicka-pamet.html">dynamické alokace</a>.</p>
+<details class="recall"><summary>Zkus si: Proč tenhle kód nefunguje: <code>char *s; fgets(s, 100, stdin);</code>?</summary><p><code>s</code> je neinicializovaný ukazatel, nikam platně neukazuje. <code>fgets</code> by zapsala text na náhodnou adresu. Správně je <code>char s[100]; fgets(s, sizeof(s), stdin);</code></p></details>
+<h2>7. Ukazatel na ukazatel</h2>
+<p>Ukazatel je taky proměnná, takže má adresu, a na ni může ukazovat další ukazatel: <code>int **pp</code>. Potkáš ho hlavně ve dvou situacích:</p>
+<ul>
+<li><b>Pole řetězců.</b> <code>char **argv</code> v <code>main</code> je ukazatel na první prvek pole, jehož prvky jsou <code>char *</code>. Víc v lekci <a href="argumenty.html">Argumenty příkazové řádky</a>.</li>
+<li><b>Funkce, která mění ukazatel.</b> Když má funkce změnit, kam ukazuje ukazatel volajícího, musí dostat jeho adresu, stejně jako <code>prohod</code> dostala adresy intů.</li>
+</ul>
+<pre class="code">#include &lt;stdio.h&gt;
+
+/* Najde nejvetsi prvek a nastavi ukazatel volajiciho na nej. */
+void najdi_max(int *pole, int n, int **vysledek)
+{
+    *vysledek = &amp;pole[0];
+    for (int i = 1; i &lt; n; i++) {
+        if (pole[i] &gt; **vysledek) {
+            *vysledek = &amp;pole[i];
+        }
+    }
+}
+
+int main(void)
+{
+    int data[] = { 3, 9, 4, 9, 1 };
+    int *max;
+    najdi_max(data, 5, &amp;max);
+    printf(&quot;max = %d na indexu %d\n&quot;, *max, (int) (max - data));
+    *max = 0;    /* zmeni primo prvek v poli */
+    printf(&quot;data[1] = %d\n&quot;, data[1]);
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+max = 9 na indexu 1
+data[1] = 0
+</pre><div class="box trap"><p><b>Nejčastější chyby</b></p><ul>
+<li>Zapomenout <code>&amp;</code> při volání funkce s výstupním parametrem, nebo <code>*</code> uvnitř ní.</li>
+<li>Zaměnit <code>p = ...</code> (přesměrování ukazatele) a <code>*p = ...</code> (změna hodnoty).</li>
+<li>Počítat velikost pole přes <code>sizeof</code> uvnitř funkce.</li>
+<li>Pracovat s ukazatelem, který je <code>NULL</code> nebo nikdy nedostal hodnotu.</li>
+</ul></div>
+<h2>Cvičení</h2>
+<section class="task" id="c1">
+<h2>Cvičení 1: Řetězce ukazatelem</h2>
+<div class="zad"><p>Napište program, který pro každý řádek vstupu vypíše jeho délku, řádek pozpátku a jestli je palindrom. Funkce ze <code>string.h</code> nepoužívejte, řetězce procházejte ukazateli.</p>
+<ul>
+<li>Vstup má libovolný počet řádků, každý nejvýš 100 znaků bez odřádkování.</li>
+<li>Napište funkci <code>int my_strlen(const char *s)</code>, která vrátí délku řetězce, funkci <code>void reverse(char *s)</code>, která řetězec otočí <b>na místě</b> (dvěma ukazateli, které jdou proti sobě), a funkci <code>int is_palindrome(const char *s)</code>.</li>
+<li>Palindrom se posuzuje jen podle písmen (<code>isalpha</code>) bez ohledu na velikost. Ostatní znaky se přeskakují. Řádek bez písmen je palindrom.</li>
+<li>Pro každý řádek vypište <code>&lt;délka&gt; [&lt;řádek pozpátku&gt;] &lt;palindrome nebo -&gt;</code>. Délka i otočení počítají všechny znaky řádku kromě odřádkování.</li>
+</ul></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), přetáhni ho sem, nebo vlož kód. Web ho přeloží a pustí proti všem 7 testům, stejně jako Kelvin. Vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "Kobyla ma maly bok\nahoj\n", "stdout": "18 [kob ylam am alyboK] palindrome\n4 [joha] -\n", "code": 0}, {"args": [], "stdin": "", "stdout": "", "code": 0}, {"args": [], "stdin": "\nA\nab\n", "stdout": "0 [] palindrome\n1 [A] palindrome\n2 [ba] -\n", "code": 0}, {"args": [], "stdin": "Jelenovi pivo nelej!\n12321\nUPR 2026\n", "stdout": "20 [!jelen ovip ivoneleJ] palindrome\n5 [12321] palindrome\n8 [6202 RPU] -\n", "code": 0}, {"args": [], "stdin": "a,b,,A\nxy  yx\n x\n", "stdout": "6 [A,,b,a] palindrome\n6 [xy  yx] palindrome\n2 [x ] palindrome\n", "code": 0}, {"args": [], "stdin": "Ten Kelvin\nkajak\nRecenze ezn ecer\n", "stdout": "10 [nivleK neT] -\n5 [kajak] palindrome\n16 [rece nze ezneceR] palindrome\n", "code": 0}, {"args": [], "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n", "stdout": "100 [aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] palindrome\n", "code": 0}]</script>
+</div>
+<details class="more"><summary>Testy</summary>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Kobyla ma maly bok
+ahoj
+</pre>
+<div class="lbl">stdout</div><pre class="io out">18 [kob ylam am alyboK] palindrome
+4 [joha] -
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in"><i>(empty)</i></pre>
+<div class="lbl">stdout</div><pre class="io out"></pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">
+A
+ab
+</pre>
+<div class="lbl">stdout</div><pre class="io out">0 [] palindrome
+1 [A] palindrome
+2 [ba] -
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Jelenovi pivo nelej!
+12321
+UPR 2026
+</pre>
+<div class="lbl">stdout</div><pre class="io out">20 [!jelen ovip ivoneleJ] palindrome
+5 [12321] palindrome
+8 [6202 RPU] -
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">a,b,,A
+xy  yx
+ x
+</pre>
+<div class="lbl">stdout</div><pre class="io out">6 [A,,b,a] palindrome
+6 [xy  yx] palindrome
+2 [x ] palindrome
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Ten Kelvin
+kajak
+Recenze ezn ecer
+</pre>
+<div class="lbl">stdout</div><pre class="io out">10 [nivleK neT] -
+5 [kajak] palindrome
+16 [rece nze ezneceR] palindrome
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+</pre>
+<div class="lbl">stdout</div><pre class="io out">100 [aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] palindrome
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+</details>
+<details class="recall"><summary>Nápověda</summary><p>Odřádkování na konci řádku najdi ukazatelem a přepiš ho na <code>'\0'</code>. Ve <code>reverse</code> nastav <code>left</code> na začátek a <code>right</code> na poslední znak (<code>s + my_strlen(s) - 1</code>), prohazuj a posouvej je k sobě, dokud <code>left &lt; right</code>. Prázdný řetězec ošetři zvlášť, ukazatel před začátek pole vytvářet nesmíš. Palindrom zjisti dřív, než řádek otočíš (nebo na kopii).</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/lekce/retezce.c" download>retezce.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;ctype.h&gt;
+
+/* Delka retezce: posouvame ukazatel, dokud nenarazime na &#x27;\0&#x27;. */
+int my_strlen(const char *s)
+{
+    const char *p = s;
+    while (*p != &#x27;\0&#x27;) {
+        p++;
+    }
+    return (int) (p - s);
+}
+
+/* Otoci retezec na miste dvema ukazateli, ktere jdou proti sobe. */
+void reverse(char *s)
+{
+    if (*s == &#x27;\0&#x27;) {
+        return;
+    }
+    char *left = s;
+    char *right = s + my_strlen(s) - 1;
+    while (left &lt; right) {
+        char tmp = *left;
+        *left = *right;
+        *right = tmp;
+        left++;
+        right--;
+    }
+}
+
+/* Palindrom: porovnavame jen pismena, bez ohledu na velikost. */
+int is_palindrome(const char *s)
+{
+    if (*s == &#x27;\0&#x27;) {
+        return 1;
+    }
+    const char *left = s;
+    const char *right = s + my_strlen(s) - 1;
+    while (left &lt; right) {
+        if (!isalpha((unsigned char) *left)) {
+            left++;
+        } else if (!isalpha((unsigned char) *right)) {
+            right--;
+        } else {
+            if (tolower((unsigned char) *left) != tolower((unsigned char) *right)) {
+                return 0;
+            }
+            left++;
+            right--;
+        }
+    }
+    return 1;
+}
+
+int main(void)
+{
+    char line[102];
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        char *p = line;
+        while (*p != &#x27;\0&#x27; &amp;&amp; *p != &#x27;\n&#x27;) {
+            p++;
+        }
+        *p = &#x27;\0&#x27;;
+
+        int len = my_strlen(line);
+        int pal = is_palindrome(line);
+        reverse(line);
+        printf(&quot;%d [%s] %s\n&quot;, len, line, pal ? &quot;palindrome&quot; : &quot;-&quot;);
+    }
+    return 0;
+}
+</pre></details>
+</section>
+<section class="task" id="c2">
+<h2>Cvičení 2: Úseky pole</h2>
+<div class="zad"><p>Napište program, který odpovídá na dotazy nad úseky pole čísel.</p>
+<ul>
+<li>První řádek vstupu obsahuje 1 až 100 celých čísel oddělených mezerami (nejvýš 500 znaků). Uložte je do pole.</li>
+<li>Každý další řádek je dotaz ve tvaru <code>&lt;a&gt; &lt;b&gt;</code>, kde <code>a</code> a <code>b</code> jsou indexy prvního a posledního prvku úseku (počítá se od nuly, oba patří do úseku).</li>
+<li>Napište funkci <code>void range_stats(const int *from, const int *to, int *min, int *max, int *sum)</code>, která dostane ukazatele na první a poslední prvek úseku a minimum, maximum a součet zapíše přes výstupní parametry.</li>
+<li>Pro platný dotaz vypište <code>[&lt;a&gt;..&lt;b&gt;] min &lt;min&gt;, max &lt;max&gt;, sum &lt;součet&gt;</code>.</li>
+<li>Když dotaz nemá přesně dvě celá čísla, některý index je mimo pole nebo je <code>a</code> větší než <code>b</code>, vypište <code>Invalid range</code>.</li>
+</ul></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), přetáhni ho sem, nebo vlož kód. Web ho přeloží a pustí proti všem 7 testům, stejně jako Kelvin. Vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "4 -2 7 0 9 3\n0 5\n2 2\n1 3\n", "stdout": "[0..5] min -2, max 9, sum 21\n[2..2] min 7, max 7, sum 7\n[1..3] min -2, max 7, sum 5\n", "code": 0}, {"args": [], "stdin": "4 -2 7 0 9 3\n3 1\n0 6\nx 2\n-1 2\n\n1 2 3\n", "stdout": "Invalid range\nInvalid range\nInvalid range\nInvalid range\nInvalid range\nInvalid range\n", "code": 0}, {"args": [], "stdin": "42\n0 0\n0 1\n", "stdout": "[0..0] min 42, max 42, sum 42\nInvalid range\n", "code": 0}, {"args": [], "stdin": "5 5 5 5\n0 3\n1 2\n", "stdout": "[0..3] min 5, max 5, sum 20\n[1..2] min 5, max 5, sum 10\n", "code": 0}, {"args": [], "stdin": "-11 6 0 -6 11 5 -1 -7 10 4 -2 -8 9 3 -3 -9 8 2 -4 -10 7 1 -5 -11 6 0 -6 11 5 -1 -7 10 4 -2 -8 9 3 -3 -9 8\n0 39\n10 19\n39 39\n5 30\n40 40\n", "stdout": "[0..39] min -11, max 11, sum 9\n[10..19] min -10, max 9, sum -14\n[39..39] min 8, max 8, sum 8\n[5..30] min -11, max 11, sum -3\nInvalid range\n", "code": 0}, {"args": [], "stdin": "-1 -2 -3\n0 2\n2 0\n", "stdout": "[0..2] min -3, max -1, sum -6\nInvalid range\n", "code": 0}, {"args": [], "stdin": "7 8 9\n", "stdout": "", "code": 0}]</script>
+</div>
+<details class="more"><summary>Testy</summary>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">4 -2 7 0 9 3
+0 5
+2 2
+1 3
+</pre>
+<div class="lbl">stdout</div><pre class="io out">[0..5] min -2, max 9, sum 21
+[2..2] min 7, max 7, sum 7
+[1..3] min -2, max 7, sum 5
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">4 -2 7 0 9 3
+3 1
+0 6
+x 2
+-1 2
+
+1 2 3
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Invalid range
+Invalid range
+Invalid range
+Invalid range
+Invalid range
+Invalid range
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">42
+0 0
+0 1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">[0..0] min 42, max 42, sum 42
+Invalid range
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">5 5 5 5
+0 3
+1 2
+</pre>
+<div class="lbl">stdout</div><pre class="io out">[0..3] min 5, max 5, sum 20
+[1..2] min 5, max 5, sum 10
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">-11 6 0 -6 11 5 -1 -7 10 4 -2 -8 9 3 -3 -9 8 2 -4 -10 7 1 -5 -11 6 0 -6 11 5 -1 -7 10 4 -2 -8 9 3 -3 -9 8
+0 39
+10 19
+39 39
+5 30
+40 40
+</pre>
+<div class="lbl">stdout</div><pre class="io out">[0..39] min -11, max 11, sum 9
+[10..19] min -10, max 9, sum -14
+[39..39] min 8, max 8, sum 8
+[5..30] min -11, max 11, sum -3
+Invalid range
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">-1 -2 -3
+0 2
+2 0
+</pre>
+<div class="lbl">stdout</div><pre class="io out">[0..2] min -3, max -1, sum -6
+Invalid range
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">7 8 9
+</pre>
+<div class="lbl">stdout</div><pre class="io out"></pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+</details>
+<details class="recall"><summary>Nápověda</summary><p>Čísla z prvního řádku načti přes <code>strtok</code> a <code>strtol</code>. Do funkce předej <code>data + a</code> a <code>data + b</code> a adresy proměnných <code>&amp;min</code>, <code>&amp;max</code>, <code>&amp;sum</code>. Ve funkci procházej úsek ukazatelem: <code>for (const int *p = from; p &lt;= to; p++)</code>.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/lekce/useky.c" download>useky.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#define MAX 100
+
+/* Projde prvky od from do to (vcetne) a vysledky zapise pres ukazatele. */
+void range_stats(const int *from, const int *to, int *min, int *max, int *sum)
+{
+    *min = *from;
+    *max = *from;
+    *sum = 0;
+    for (const int *p = from; p &lt;= to; p++) {
+        if (*p &lt; *min) *min = *p;
+        if (*p &gt; *max) *max = *p;
+        *sum += *p;
+    }
+}
+
+/* Prevede cely retezec na int, vrati 1 pri uspechu. */
+int parse_int(const char *s, int *out)
+{
+    char *end;
+    long n = strtol(s, &amp;end, 10);
+    if (end == s || *end != &#x27;\0&#x27;) {
+        return 0;
+    }
+    *out = (int) n;
+    return 1;
+}
+
+int main(void)
+{
+    int data[MAX];
+    int n = 0;
+    char line[502];
+
+    if (fgets(line, sizeof(line), stdin) == NULL) {
+        return 0;
+    }
+    for (char *t = strtok(line, &quot; \n&quot;); t != NULL &amp;&amp; n &lt; MAX; t = strtok(NULL, &quot; \n&quot;)) {
+        parse_int(t, &amp;data[n]);
+        n++;
+    }
+
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        char *as = strtok(line, &quot; \n&quot;);
+        char *bs = strtok(NULL, &quot; \n&quot;);
+        int a, b;
+        if (as == NULL || bs == NULL || strtok(NULL, &quot; \n&quot;) != NULL
+            || !parse_int(as, &amp;a) || !parse_int(bs, &amp;b)
+            || a &lt; 0 || b &gt;= n || a &gt; b) {
+            printf(&quot;Invalid range\n&quot;);
+            continue;
+        }
+        int min, max, sum;
+        range_stats(data + a, data + b, &amp;min, &amp;max, &amp;sum);
+        printf(&quot;[%d..%d] min %d, max %d, sum %d\n&quot;, a, b, min, max, sum);
+    }
+    return 0;
+}
+</pre></details>
+</section>
+
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="argumenty.html">Argumenty →</a></nav>
+</main>
+<script src="../assets/upr.js?v=4"></script>
+<script src="../assets/judge.js?v=5"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>
