@@ -150,7 +150,7 @@
         else if (r.code !== t.code) why = `Výstup sedí, ale návratový kód je ${r.code}, očekávaný ${t.code}.`;
         else ok = true;
         if (ok) passed++;
-        const cmd = '$ ./main' + (t.args.length ? ' ' + t.args.join(' ') : '');
+        const cmd = '$ ./main' + t.args.map(a => ' ' + (/^[\w@%+=:,.\/-]+$/.test(a) ? a : "'" + a.replace(/'/g, "'\\''") + "'")).join('');
         rows.push(ok
           ? `<div class="jt ok"><b>✓ ${name}</b> <code>${esc(cmd)}</code></div>`
           : `<details class="jt bad"><summary><b>✗ ${name}</b> <code>${esc(cmd)}</code></summary><div class="jd">${why}` +

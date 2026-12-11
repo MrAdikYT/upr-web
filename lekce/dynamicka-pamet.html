@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamická alokace paměti: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=4">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="struktury.html">← Struktury</a></nav>
+<header class="lesson">
+<div class="kicker">UPR · výuka 3</div>
+<h1>Dynamická alokace paměti</h1>
+<p class="lede">Jak si za běhu programu vzít tolik paměti, kolik potřebuješ, jak nechat pole růst a jak se vyhnout paměťovým chybám.</p>
+</header>
+<div class="box rule"><p><b>Co se tady naučíš</b></p><ul>
+<li>proč nestačí obyčejné pole a k čemu je halda,</li>
+<li>jak pracovat s <code>malloc</code>, <code>calloc</code>, <code>realloc</code> a <code>free</code>,</li>
+<li>jak udělat pole, které roste podle potřeby, a jak uložit řetězce přesně tak dlouhé, jak potřebují,</li>
+<li>jak poznat a opravit nejčastější paměťové chyby.</li>
+</ul></div>
+<h2>1. Proč dynamická paměť</h2>
+<p>Obyčejné pole <code>int cisla[100];</code> má velikost danou při psaní programu. Co když ale dopředu nevíš, kolik čísel přijde? Napsat <code>int cisla[n];</code> s proměnnou <code>n</code> (takzvané VLA) je v UPR <b>zakázané</b> a pole o milionu prvků na zásobníku program shodí.</p>
+<p>Řešením je <b>halda</b> (heap): velký kus paměti, ze kterého si za běhu programu půjčíš, kolik potřebuješ, a až to nepotřebuješ, vrátíš to.</p>
+<table><tr><th></th><th>zásobník (lokální proměnné)</th><th>halda (malloc)</th></tr>
+<tr><td>velikost</td><td>známá při překladu</td><td>libovolná, za běhu</td></tr>
+<tr><td>uvolnění</td><td>samo na konci funkce</td><td>ty, přes <code>free</code></td></tr>
+<tr><td>přežije konec funkce</td><td>ne</td><td>ano</td></tr>
+</table>
+<h2>2. malloc a free</h2>
+<p><code>malloc</code> ze <code>stdlib.h</code> dostane počet <b>bajtů</b> a vrátí ukazatel na začátek přidělené paměti. S tím ukazatelem pak pracuješ přesně jako s polem:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char **argv)
+{
+    if (argc != 2) {
+        printf(&quot;Wrong parameters\n&quot;);
+        return 1;
+    }
+    int n = atoi(argv[1]);
+
+    int *ctverce = malloc(n * sizeof(int));
+    if (ctverce == NULL) {
+        printf(&quot;Nedostatek pameti\n&quot;);
+        return 1;
+    }
+
+    for (int i = 0; i &lt; n; i++) {
+        ctverce[i] = i * i;
+    }
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot;%d &quot;, ctverce[i]);
+    }
+    printf(&quot;\n&quot;);
+
+    free(ctverce);
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main 6
+0 1 4 9 16 25 
+</pre><p>Projdeme si to po krocích:</p>
+<ol>
+<li><code>n * sizeof(int)</code>: <code>malloc</code> chce bajty, ne prvky. Na většině počítačů je <code>sizeof(int)</code> 4, takže pro 6 čísel si řekneš o 24 bajtů. Nepiš tam 4 natvrdo.</li>
+<li><code>if (ctverce == NULL)</code>: když paměť dojde, <code>malloc</code> vrátí <code>NULL</code>.</li>
+<li><code>ctverce[i]</code>: s ukazatelem pracuješ jako s polem.</li>
+<li><code>free(ctverce)</code>: paměť vrátíš. Každý úspěšný <code>malloc</code> potřebuje přesně jeden <code>free</code>.</li>
+</ol>
+<p>Hodně lidí píše <code>malloc(n * sizeof(*ctverce))</code>. <code>sizeof(*ctverce)</code> je velikost toho, na co ukazatel ukazuje, takže když později změníš typ, velikost se upraví sama.</p>
+<h3>calloc</h3>
+<p><code>malloc</code> paměť nevynuluje, je v ní cokoli, co tam zůstalo. Když potřebuješ nuly (třeba pole počítadel), použij <code>calloc(pocet, velikost_prvku)</code>:</p>
+<pre class="code">int *pocty = calloc(26, sizeof(int));   /* 26 nul, napr. cetnosti pismen */
+</pre><details class="recall"><summary>Zkus si: Kolik bajtů přidělí <code>malloc(10 * sizeof(double))</code>, když má <code>double</code> 8 bajtů? Kolik prvků se do toho vejde?</summary><p>80 bajtů, tedy 10 prvků typu <code>double</code>, indexy 0 až 9.</p></details>
+<h2>3. Pole, které roste: realloc</h2>
+<p>Když čteš vstup do konce a nevíš, kolik prvků přijde, potřebuješ pole, které se zvětší, když dojde místo. Na to je <code>realloc(stary_ukazatel, nova_velikost_v_bajtech)</code>. Vrátí ukazatel na větší paměť a původní obsah do ní zkopíruje.</p>
+<p>Ke každému takovému poli si drž dvě čísla: <code>size</code> (kolik prvků je opravdu uloženo) a <code>capacity</code> (na kolik je místo). Když se <code>size</code> rovná <code>capacity</code>, kapacitu zdvojnásobíš:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+int main(void)
+{
+    int *data = NULL;
+    int size = 0;
+    int capacity = 0;
+    char radek[101];
+
+    while (fgets(radek, sizeof(radek), stdin) != NULL) {
+        if (size == capacity) {
+            capacity = capacity == 0 ? 2 : capacity * 2;
+            int *tmp = realloc(data, capacity * sizeof(int));
+            if (tmp == NULL) {
+                free(data);
+                return 1;
+            }
+            data = tmp;
+            printf(&quot;(kapacita zvetsena na %d)\n&quot;, capacity);
+        }
+        data[size] = atoi(radek);
+        size++;
+    }
+
+    for (int i = size - 1; i &gt;= 0; i--) {
+        printf(&quot;%d\n&quot;, data[i]);
+    }
+    free(data);
+    return 0;
+}
+</pre><div class="lbl">stdin</div><pre class="io in">10
+20
+30
+40
+50
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+(kapacita zvetsena na 2)
+(kapacita zvetsena na 4)
+(kapacita zvetsena na 8)
+50
+40
+30
+20
+10
+</pre><p>Jak se mění proměnné při čtení pěti čísel:</p>
+<table><tr><th>načteno</th><th><code>size</code> před</th><th><code>capacity</code> před</th><th>realloc?</th><th><code>size</code> po</th><th><code>capacity</code> po</th></tr>
+<tr><td>10</td><td>0</td><td>0</td><td>ano, na 2</td><td>1</td><td>2</td></tr>
+<tr><td>20</td><td>1</td><td>2</td><td>ne</td><td>2</td><td>2</td></tr>
+<tr><td>30</td><td>2</td><td>2</td><td>ano, na 4</td><td>3</td><td>4</td></tr>
+<tr><td>40</td><td>3</td><td>4</td><td>ne</td><td>4</td><td>4</td></tr>
+<tr><td>50</td><td>4</td><td>4</td><td>ano, na 8</td><td>5</td><td>8</td></tr>
+</table>
+<p>Pár důležitých detailů:</p>
+<ul>
+<li><code>realloc(NULL, ...)</code> se chová jako <code>malloc</code>, proto může <code>data</code> začínat jako <code>NULL</code>.</li>
+<li>Výsledek ukládáme nejdřív do <code>tmp</code>. Když <code>realloc</code> selže, vrátí <code>NULL</code>, ale stará paměť zůstane platná. Kdybys napsal rovnou <code>data = realloc(data, ...)</code>, o starou paměť bys přišel.</li>
+<li>Zdvojnásobení je rychlejší než zvětšování po jednom. Po jednom by se pole kopírovalo při každém prvku.</li>
+</ul>
+<details class="recall"><summary>Zkus si: Jaká bude <code>capacity</code> po načtení 9 čísel, když začneme na 2 a zdvojnásobujeme?</summary><p>16. Kapacita roste 2, 4, 8 a u devátého čísla je <code>size == capacity == 8</code>, takže se zdvojnásobí na 16.</p></details>
+<h2>4. Řetězce na haldě</h2>
+<p>Když ukládáš texty různé délky, je škoda pro každý rezervovat 100 bajtů. Přečti řádek do pomocného bufferu a pak si alokuj přesně tolik, kolik text potřebuje: <code>strlen + 1</code> (ta jednička je pro <code>'\0'</code>).</p>
+<pre class="code">char buffer[101];
+fgets(buffer, sizeof(buffer), stdin);
+buffer[strcspn(buffer, &quot;\n&quot;)] = &#x27;\0&#x27;;     /* odstrani odradkovani */
+
+char *kopie = malloc(strlen(buffer) + 1);
+strcpy(kopie, buffer);
+/* ... pozdeji ... */
+free(kopie);
+</pre><div class="box trap"><p><b>Proč nestačí uložit ukazatel na buffer:</b> kdybys napsal <code>char *kopie = buffer;</code>, ukládáš jen adresu bufferu. Při čtení dalšího řádku se buffer přepíše a všechny tvoje „kopie“ ukážou na poslední řádek. Proto se dělá skutečná kopie přes <code>malloc</code> a <code>strcpy</code>.</p></div>
+<h3>Pole řetězců</h3>
+<p>Pro neznámý počet řetězců potřebuješ pole ukazatelů, které samo leží na haldě: <code>char **</code>. Každý prvek ukazuje na jeden řetězec. Při uvolňování musíš uvolnit nejdřív každý řetězec a až pak samotné pole:</p>
+<pre class="code">for (int i = 0; i &lt; pocet; i++) {
+    free(radky[i]);      /* kazdy retezec */
+}
+free(radky);             /* a pole ukazatelu */
+</pre><h2>5. Struktura s dynamickým polem</h2>
+<p>Tři proměnné <code>data</code>, <code>size</code> a <code>capacity</code> patří k sobě, takže je dobré je dát do struktury a napsat funkci, která přidá prvek. Funkce bere strukturu přes ukazatel, protože ji mění (viz <a href="struktury.html">Struktury</a>):</p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char *jmeno;    /* na halde, presne strlen + 1 */
+    int vek;
+} Osoba;
+
+typedef struct {
+    Osoba *data;
+    int size;
+    int capacity;
+} Seznam;
+
+int pridej(Seznam *s, const char *jmeno, int vek)
+{
+    if (s-&gt;size == s-&gt;capacity) {
+        int nova = s-&gt;capacity == 0 ? 4 : s-&gt;capacity * 2;
+        Osoba *tmp = realloc(s-&gt;data, nova * sizeof(Osoba));
+        if (tmp == NULL) {
+            return 0;
+        }
+        s-&gt;data = tmp;
+        s-&gt;capacity = nova;
+    }
+    Osoba *o = &amp;s-&gt;data[s-&gt;size];
+    o-&gt;jmeno = malloc(strlen(jmeno) + 1);
+    if (o-&gt;jmeno == NULL) {
+        return 0;
+    }
+    strcpy(o-&gt;jmeno, jmeno);
+    o-&gt;vek = vek;
+    s-&gt;size++;
+    return 1;
+}
+
+void uvolni(Seznam *s)
+{
+    for (int i = 0; i &lt; s-&gt;size; i++) {
+        free(s-&gt;data[i].jmeno);
+    }
+    free(s-&gt;data);
+    s-&gt;data = NULL;
+    s-&gt;size = s-&gt;capacity = 0;
+}
+
+int main(void)
+{
+    Seznam s = { NULL, 0, 0 };
+    pridej(&amp;s, &quot;Alena&quot;, 21);
+    pridej(&amp;s, &quot;Bohumil&quot;, 19);
+    pridej(&amp;s, &quot;Cyril&quot;, 23);
+
+    for (int i = 0; i &lt; s.size; i++) {
+        printf(&quot;%s (%d)\n&quot;, s.data[i].jmeno, s.data[i].vek);
+    }
+    uvolni(&amp;s);
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+Alena (21)
+Bohumil (19)
+Cyril (23)
+</pre><p>Tohle je přesně kostra, kterou potřebuješ v testech typu sklad, liga nebo slovník. Vyplatí se ji umět napsat zpaměti.</p>
+<h3>Mazání prvku se zachováním pořadí</h3>
+<p>Když prvek na indexu <code>k</code> mažeš, uvolni nejdřív jeho vlastní paměť a pak posuň zbytek o jedno doleva:</p>
+<pre class="code">free(s.data[k].jmeno);
+for (int i = k; i &lt; s.size - 1; i++) {
+    s.data[i] = s.data[i + 1];
+}
+s.size--;
+</pre><p>Kapacita se nemění, místo na konci se použije pro další prvek.</p>
+<h2>6. Paměťové chyby a jak je najít</h2>
+<p>Kelvin překládá s Address sanitizerem a ten paměťové chyby najde. Překládej s ním i u sebe:</p>
+<pre class="io">gcc -g -fsanitize=address main.c -o main</pre>
+<table><tr><th>chyba</th><th>co hlásí sanitizer</th><th>typická příčina</th></tr>
+<tr><td>zápis nebo čtení za koncem</td><td><code>heap-buffer-overflow</code></td><td><code>i &lt;= n</code> místo <code>i &lt; n</code>, chybí <code>+ 1</code> pro <code>'\0'</code>, malloc v prvcích místo bajtů</td></tr>
+<tr><td>použití po uvolnění</td><td><code>heap-use-after-free</code></td><td>čteš prvek po <code>free</code>, nebo ukazatel do pole, které <code>realloc</code> přesunul</td></tr>
+<tr><td>dvojité uvolnění</td><td><code>attempting double-free</code></td><td>dva <code>free</code> na stejný ukazatel</td></tr>
+<tr><td>neuvolněná paměť</td><td><code>detected memory leaks</code></td><td>chybí <code>free</code>, hlavně u řetězců uvnitř struktur</td></tr>
+</table>
+<p>Hláška sanitizeru obsahuje řádek, na kterém se chyba stala. Hledej v ní první řádek, který odkazuje na tvůj soubor (třeba <code>main.c:27</code>).</p>
+<div class="box trap"><p><b>Ukazatel do pole po realloc:</b> <code>Osoba *prvni = &amp;s.data[0];</code> a potom <code>pridej(...)</code>. Pokud <code>realloc</code> pole přesunul jinam, <code>prvni</code> ukazuje do uvolněné paměti. Pamatuj si raději index než ukazatel.</p></div>
+<details class="recall"><summary>Zkus si: Co je špatně: <code>char *s = malloc(strlen(t)); strcpy(s, t);</code>?</summary><p>Chybí místo pro <code>'\0'</code>. <code>strcpy</code> zapíše o bajt víc, než je přiděleno, a sanitizer nahlásí <code>heap-buffer-overflow</code>. Správně je <code>malloc(strlen(t) + 1)</code>.</p></details>
+<h2>Cvičení</h2>
+<section class="task" id="c1">
+<h2>Cvičení 1: Řádky pozpátku</h2>
+<div class="zad"><p>Napište program, který načte celý vstup a vypíše jeho řádky v opačném pořadí.</p>
+<ul>
+<li>Vstup má libovolný počet řádků, každý nejvýš 100 znaků bez odřádkování. Řádky mohou být i prázdné.</li>
+<li>Řádky ukládejte do <b>dynamicky rostoucího pole</b> ukazatelů, každý řádek do paměti alokované přesně na jeho délku + 1.</li>
+<li>Po načtení celého vstupu vypište řádky od posledního k prvnímu (bez znaku odřádkování ze vstupu, každý ukončený <code>\n</code>), pak <code>Lines: &lt;počet&gt;</code>.</li>
+<li>Pokud byl načten aspoň jeden řádek, vypište ještě <code>Longest: &lt;číslo řádku&gt; (&lt;délka&gt; chars)</code> pro nejdelší řádek. Řádky se číslují od 1 v pořadí na vstupu. Má-li víc řádků stejnou největší délku, vypište ten, který byl na vstupu nejdřív.</li>
+<li>Uvolněte všechnu paměť.</li>
+</ul></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), přetáhni ho sem, nebo vlož kód. Web ho přeloží a pustí proti všem 7 testům, stejně jako Kelvin. Vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "prvni\n\ntreti radek\nctvrty\n", "stdout": "ctvrty\ntreti radek\n\nprvni\nLines: 4\nLongest: 3 (11 chars)\n", "code": 0}, {"args": [], "stdin": "", "stdout": "Lines: 0\n", "code": 0}, {"args": [], "stdin": "jediny\n", "stdout": "jediny\nLines: 1\nLongest: 1 (6 chars)\n", "code": 0}, {"args": [], "stdin": "aa\nbbb\nccc\nd\n", "stdout": "d\nccc\nbbb\naa\nLines: 4\nLongest: 2 (3 chars)\n", "code": 0}, {"args": [], "stdin": "\n\n\n", "stdout": "\n\n\nLines: 3\nLongest: 1 (0 chars)\n", "code": 0}, {"args": [], "stdin": "radek 1\nradek 2\nradek 3\nradek 4\nradek 5\nradek 6\nradek 7\nradek 8\nradek 9\nradek 10\nradek 11\nradek 12\nradek 13\nradek 14\nradek 15\nradek 16\nradek 17\nradek 18\nradek 19\nradek 20\n", "stdout": "radek 20\nradek 19\nradek 18\nradek 17\nradek 16\nradek 15\nradek 14\nradek 13\nradek 12\nradek 11\nradek 10\nradek 9\nradek 8\nradek 7\nradek 6\nradek 5\nradek 4\nradek 3\nradek 2\nradek 1\nLines: 20\nLongest: 10 (8 chars)\n", "code": 0}, {"args": [], "stdin": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nkratky\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n", "stdout": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nkratky\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nLines: 3\nLongest: 1 (100 chars)\n", "code": 0}]</script>
+</div>
+<details class="more"><summary>Testy</summary>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">prvni
+
+treti radek
+ctvrty
+</pre>
+<div class="lbl">stdout</div><pre class="io out">ctvrty
+treti radek
+
+prvni
+Lines: 4
+Longest: 3 (11 chars)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in"><i>(empty)</i></pre>
+<div class="lbl">stdout</div><pre class="io out">Lines: 0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">jediny
+</pre>
+<div class="lbl">stdout</div><pre class="io out">jediny
+Lines: 1
+Longest: 1 (6 chars)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">aa
+bbb
+ccc
+d
+</pre>
+<div class="lbl">stdout</div><pre class="io out">d
+ccc
+bbb
+aa
+Lines: 4
+Longest: 2 (3 chars)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">
+
+
+</pre>
+<div class="lbl">stdout</div><pre class="io out">
+
+
+Lines: 3
+Longest: 1 (0 chars)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">radek 1
+radek 2
+radek 3
+radek 4
+radek 5
+radek 6
+radek 7
+radek 8
+radek 9
+radek 10
+radek 11
+radek 12
+radek 13
+radek 14
+radek 15
+radek 16
+radek 17
+radek 18
+radek 19
+radek 20
+</pre>
+<div class="lbl">stdout</div><pre class="io out">radek 20
+radek 19
+radek 18
+radek 17
+radek 16
+radek 15
+radek 14
+radek 13
+radek 12
+radek 11
+radek 10
+radek 9
+radek 8
+radek 7
+radek 6
+radek 5
+radek 4
+radek 3
+radek 2
+radek 1
+Lines: 20
+Longest: 10 (8 chars)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+kratky
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+</pre>
+<div class="lbl">stdout</div><pre class="io out">yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+kratky
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Lines: 3
+Longest: 1 (100 chars)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+</details>
+<details class="recall"><summary>Nápověda</summary><p>Použij <code>char **lines</code>, <code>count</code> a <code>capacity</code> a zvětšuj pole přes <code>realloc</code>, když se <code>count</code> rovná <code>capacity</code>. Řádek čti do bufferu <code>char buffer[102]</code> (100 znaků, <code>'\n'</code> a <code>'\0'</code>) a odřádkování odstraň přes <code>strcspn</code>. Na konci uvolni každý řádek a pak pole.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/lekce/radky.c" download>radky.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+int main(void)
+{
+    char **lines = NULL;
+    int count = 0;
+    int capacity = 0;
+    char buffer[102];
+
+    while (fgets(buffer, sizeof(buffer), stdin) != NULL) {
+        buffer[strcspn(buffer, &quot;\n&quot;)] = &#x27;\0&#x27;;
+
+        if (count == capacity) {
+            capacity = capacity == 0 ? 4 : capacity * 2;
+            char **tmp = realloc(lines, capacity * sizeof(char *));
+            if (tmp == NULL) {
+                break;
+            }
+            lines = tmp;
+        }
+
+        lines[count] = malloc(strlen(buffer) + 1);
+        if (lines[count] == NULL) {
+            break;
+        }
+        strcpy(lines[count], buffer);
+        count++;
+    }
+
+    int longest = -1;
+    for (int i = count - 1; i &gt;= 0; i--) {
+        printf(&quot;%s\n&quot;, lines[i]);
+        if (longest &lt; 0 || strlen(lines[i]) &gt;= strlen(lines[longest])) {
+            longest = i;
+        }
+    }
+
+    printf(&quot;Lines: %d\n&quot;, count);
+    if (count &gt; 0) {
+        printf(&quot;Longest: %d (%d chars)\n&quot;, longest + 1, (int) strlen(lines[longest]));
+    }
+
+    for (int i = 0; i &lt; count; i++) {
+        free(lines[i]);
+    }
+    free(lines);
+    return 0;
+}
+</pre></details>
+</section>
+<section class="task" id="c2">
+<h2>Cvičení 2: Statistika čísel</h2>
+<div class="zad"><p>Napište program, který načte čísla a vypíše o nich statistiku.</p>
+<ul>
+<li>Vstup obsahuje libovolný počet řádků (každý nejvýš 100 znaků) s celými čísly oddělenými mezerami. Počet čísel není předem známý a čísel může být víc, než se vejde do jednoho řádku.</li>
+<li>Slovo, které není celé číslo (třeba <code>x</code> nebo <code>4b</code>), se přeskočí a započítá jako neplatné.</li>
+<li>Čísla ukládejte do <b>struktury s dynamicky rostoucím polem</b> (ukazatel na data, počet, kapacita).</li>
+<li>Pokud nebylo načteno žádné číslo, vypište <code>No numbers</code>. Jinak vypište na samostatných řádcích:
+<ul>
+<li><code>Count: &lt;počet&gt;</code>,</li>
+<li><code>Average: &lt;průměr&gt;</code> se dvěma desetinnými místy,</li>
+<li><code>Above average:</code> a za ním všechna čísla větší než průměr <b>v pořadí, v jakém byla na vstupu</b>, každé uvozené jednou mezerou,</li>
+<li><code>Median: &lt;medián&gt;</code> s jedním desetinným místem. Medián je prostřední prvek seřazených čísel, při sudém počtu průměr dvou prostředních.</li>
+</ul></li>
+<li>Pokud se nějaká slova přeskočila, vypište nakonec ještě <code>Skipped: &lt;počet&gt;</code>.</li>
+</ul></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), přetáhni ho sem, nebo vlož kód. Web ho přeloží a pustí proti všem 9 testům, stejně jako Kelvin. Vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "5 1 x 9\n3 7\n\n2 4b 8\n", "stdout": "Count: 7\nAverage: 5.00\nAbove average: 9 7 8\nMedian: 5.0\nSkipped: 2\n", "code": 0}, {"args": [], "stdin": "", "stdout": "No numbers\n", "code": 0}, {"args": [], "stdin": "abc\n", "stdout": "No numbers\nSkipped: 1\n", "code": 0}, {"args": [], "stdin": "42\n", "stdout": "Count: 1\nAverage: 42.00\nAbove average:\nMedian: 42.0\n", "code": 0}, {"args": [], "stdin": "1 2 3 4\n", "stdout": "Count: 4\nAverage: 2.50\nAbove average: 3 4\nMedian: 2.5\n", "code": 0}, {"args": [], "stdin": "-5 -1 -3\n10\n", "stdout": "Count: 4\nAverage: 0.25\nAbove average: 10\nMedian: -2.0\n", "code": 0}, {"args": [], "stdin": "-50 -13 24 -40 -3 34 -30 7 44 -20 17 -47 -10 27 -37 0 37 -27 10 47 -17 20 -44 -7 30 -34 3 40 -24 13\n0 13 26 10 23 7 20 4 17 1 14 27 11 24 8 21 5 18 2 15\n", "stdout": "Count: 50\nAverage: 4.32\nAbove average: 24 34 7 44 17 27 37 10 47 20 30 40 13 13 26 10 23 7 20 17 14 27 11 24 8 21 5 18 15\nMedian: 9.0\n", "code": 0}, {"args": [], "stdin": "7 7 7 7\n", "stdout": "Count: 4\nAverage: 7.00\nAbove average:\nMedian: 7.0\n", "code": 0}, {"args": [], "stdin": "+3 - 12- 6\n", "stdout": "Count: 2\nAverage: 4.50\nAbove average: 6\nMedian: 4.5\nSkipped: 2\n", "code": 0}]</script>
+</div>
+<details class="more"><summary>Testy</summary>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">5 1 x 9
+3 7
+
+2 4b 8
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Count: 7
+Average: 5.00
+Above average: 9 7 8
+Median: 5.0
+Skipped: 2
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in"><i>(empty)</i></pre>
+<div class="lbl">stdout</div><pre class="io out">No numbers
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">abc
+</pre>
+<div class="lbl">stdout</div><pre class="io out">No numbers
+Skipped: 1
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">42
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Count: 1
+Average: 42.00
+Above average:
+Median: 42.0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">1 2 3 4
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Count: 4
+Average: 2.50
+Above average: 3 4
+Median: 2.5
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">-5 -1 -3
+10
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Count: 4
+Average: 0.25
+Above average: 10
+Median: -2.0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">-50 -13 24 -40 -3 34 -30 7 44 -20 17 -47 -10 27 -37 0 37 -27 10 47 -17 20 -44 -7 30 -34 3 40 -24 13
+0 13 26 10 23 7 20 4 17 1 14 27 11 24 8 21 5 18 2 15
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Count: 50
+Average: 4.32
+Above average: 24 34 7 44 17 27 37 10 47 20 30 40 13 13 26 10 23 7 20 17 14 27 11 24 8 21 5 18 15
+Median: 9.0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 07</b> <span class="tname">(test_07)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">7 7 7 7
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Count: 4
+Average: 7.00
+Above average:
+Median: 7.0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 08</b> <span class="tname">(test_08)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">+3 - 12- 6
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Count: 2
+Average: 4.50
+Above average: 6
+Median: 4.5
+Skipped: 2
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+</details>
+<details class="recall"><summary>Nápověda</summary><p>Napiš si funkci <code>push(Vector *v, int value)</code>, která pole v případě potřeby zvětší přes <code>realloc</code>. Řádky rozděl přes <code>strtok</code> a každé slovo převeď přes <code>strtol</code> s kontrolou, že <code>*end == '\0'</code>. Čísla nad průměrem vypiš <b>před</b> řazením, protože <code>qsort</code> pořadí změní. Medián spočítej až po seřazení.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/lekce/cisla.c" download>cisla.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    int *data;
+    int size;
+    int capacity;
+} Vector;
+
+int push(Vector *v, int value)
+{
+    if (v-&gt;size == v-&gt;capacity) {
+        int new_capacity = v-&gt;capacity == 0 ? 4 : v-&gt;capacity * 2;
+        int *tmp = realloc(v-&gt;data, new_capacity * sizeof(int));
+        if (tmp == NULL) {
+            return 0;
+        }
+        v-&gt;data = tmp;
+        v-&gt;capacity = new_capacity;
+    }
+    v-&gt;data[v-&gt;size++] = value;
+    return 1;
+}
+
+int compare(const void *a, const void *b)
+{
+    int x = *(const int *) a;
+    int y = *(const int *) b;
+    return (x &gt; y) - (x &lt; y);
+}
+
+int main(void)
+{
+    Vector v = { NULL, 0, 0 };
+    char line[101];
+    int invalid = 0;
+
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        for (char *t = strtok(line, &quot; \n&quot;); t != NULL; t = strtok(NULL, &quot; \n&quot;)) {
+            char *end;
+            long n = strtol(t, &amp;end, 10);
+            if (*end != &#x27;\0&#x27;) {
+                invalid++;
+                continue;
+            }
+            push(&amp;v, (int) n);
+        }
+    }
+
+    if (v.size == 0) {
+        printf(&quot;No numbers\n&quot;);
+    } else {
+        long long sum = 0;
+        for (int i = 0; i &lt; v.size; i++) {
+            sum += v.data[i];
+        }
+        double avg = (double) sum / v.size;
+
+        printf(&quot;Count: %d\n&quot;, v.size);
+        printf(&quot;Average: %.2f\n&quot;, avg);
+        printf(&quot;Above average:&quot;);
+        for (int i = 0; i &lt; v.size; i++) {
+            if (v.data[i] &gt; avg) {
+                printf(&quot; %d&quot;, v.data[i]);
+            }
+        }
+        printf(&quot;\n&quot;);
+
+        qsort(v.data, v.size, sizeof(int), compare);
+        if (v.size % 2 == 1) {
+            printf(&quot;Median: %.1f\n&quot;, (double) v.data[v.size / 2]);
+        } else {
+            printf(&quot;Median: %.1f\n&quot;, (v.data[v.size / 2 - 1] + v.data[v.size / 2]) / 2.0);
+        }
+    }
+    if (invalid &gt; 0) {
+        printf(&quot;Skipped: %d\n&quot;, invalid);
+    }
+    free(v.data);
+    return 0;
+}
+</pre></details>
+</section>
+
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="struktury.html">← Struktury</a></nav>
+</main>
+<script src="../assets/upr.js?v=4"></script>
+<script src="../assets/judge.js?v=5"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>

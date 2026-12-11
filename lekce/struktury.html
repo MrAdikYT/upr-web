@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Struktury: UPR</title>
+<link rel="stylesheet" href="../assets/course.css?v=4">
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="argumenty.html">← Argumenty</a> · <a href="dynamicka-pamet.html">Dynamická alokace →</a></nav>
+<header class="lesson">
+<div class="kicker">UPR · výuka 2</div>
+<h1>Struktury</h1>
+<p class="lede">Jak spojit související údaje do jednoho typu, předávat je funkcím, ukládat do pole a řadit.</p>
+</header>
+<div class="box rule"><p><b>Co se tady naučíš</b></p><ul>
+<li>jak spojit několik údajů do jedné struktury a jak k nim přistupovat,</li>
+<li>proč se funkce, která strukturu dostane hodnotou, nedotkne originálu, a jak to vyřešit ukazatelem a <code>-&gt;</code>,</li>
+<li>jak pracovat s polem struktur, řetězci uvnitř struktury a řadit přes <code>qsort</code>.</li>
+</ul></div>
+<h2>1. Proč struktury</h2>
+<p>Představ si, že evidujete knihy: název, rok vydání a cenu. Bez struktur bys potřeboval tři samostatná pole a hlídat, že <code>nazvy[5]</code>, <code>roky[5]</code> a <code>ceny[5]</code> patří k sobě. Struktura tyhle údaje spojí do jednoho celku:</p>
+<pre class="code">struct Kniha {
+    char nazev[50];
+    int rok;
+    float cena;
+};
+</pre><p>Tím jsi vytvořil nový <b>datový typ</b> <code>struct Kniha</code>. Zatím neexistuje žádná kniha, jen popis, jak kniha vypadá. Položkám uvnitř se říká <b>členy</b> (anglicky members). Proměnnou vytvoříš stejně jako u <code>int</code>:</p>
+<pre class="code">struct Kniha k;
+k.rok = 1997;
+k.cena = 299.5f;
+</pre><p>K členům se přistupuje <b>tečkou</b>: <code>k.rok</code> je int, se kterým pracuješ jako s jakoukoli jinou proměnnou.</p>
+<h3>typedef: kratší název</h3>
+<p>Psát pořád <code>struct Kniha</code> je zdlouhavé. <code>typedef</code> dá typu kratší jméno. V testech uvidíš skoro vždycky tenhle zápis:</p>
+<pre class="code">typedef struct {
+    int x;
+    int y;
+} Bod;
+
+Bod a = { 3, 4 };              /* x = 3, y = 4, v poradi clenu */
+Bod b = { .y = 7, .x = 1 };    /* pojmenovane, poradi nevadi */
+Bod c = { 0 };                 /* vsechno na nulu */
+</pre><details class="recall"><summary>Zkus si: Co vypíše <code>Bod p = { 5 }; printf("%d %d", p.x, p.y);</code>?</summary><p><code>5 0</code>. První člen dostane 5, a jakmile inicializuješ aspoň jeden člen, ostatní se doplní nulami.</p></details>
+<h2>2. Kopírování a funkce</h2>
+<p>Struktura se dá zkopírovat přiřazením, zkopírují se všechny členy najednou (i pole uvnitř):</p>
+<pre class="code">Bod a = { 1, 2 };
+Bod b = a;     /* b je samostatna kopie */
+b.x = 100;     /* a.x je porad 1 */
+</pre><p>Stejně to funguje u funkcí. Když funkci předáš strukturu, dostane <b>kopii</b>. Co funkce změní, se v originále neprojeví. Tady je klasická chyba:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+typedef struct {
+    int x;
+    int y;
+} Bod;
+
+void posun_spatne(Bod b, int dx)
+{
+    b.x += dx;          /* meni jen kopii */
+}
+
+void posun(Bod *b, int dx)
+{
+    b-&gt;x += dx;         /* meni original pres ukazatel */
+}
+
+int main(void)
+{
+    Bod p = { 1, 2 };
+    posun_spatne(p, 10);
+    printf(&quot;po posun_spatne: %d %d\n&quot;, p.x, p.y);
+    posun(&amp;p, 10);
+    printf(&quot;po posun:        %d %d\n&quot;, p.x, p.y);
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+po posun_spatne: 1 2
+po posun:        11 2
+</pre><p>Funkce <code>posun</code> dostane <b>adresu</b> struktury (<code>&amp;p</code>). Přes ukazatel se ke členům přistupuje šipkou: <code>b-&gt;x</code> je zkratka za <code>(*b).x</code>.</p>
+<table><tr><th>máš v ruce</th><th>přístup ke členu</th></tr>
+<tr><td>strukturu <code>Bod p</code></td><td><code>p.x</code></td></tr>
+<tr><td>ukazatel <code>Bod *u</code></td><td><code>u-&gt;x</code></td></tr>
+</table>
+<p>Ukazatel se vyplatí i tehdy, když funkce strukturu jen čte a struktura je velká: nekopíruje se. Pak se píše <code>const Bod *b</code>, aby bylo jasné, že ji funkce nemění.</p>
+<p>Funkce může strukturu i <b>vrátit</b>. Tak se dá vrátit víc hodnot najednou:</p>
+<pre class="code">Bod stred(Bod a, Bod b)
+{
+    Bod s = { (a.x + b.x) / 2, (a.y + b.y) / 2 };
+    return s;
+}
+</pre><details class="recall"><summary>Zkus si: Funkce <code>void nuluj(Bod b) { b.x = 0; b.y = 0; }</code> se zavolá jako <code>nuluj(p);</code>. Změní se <code>p</code>?</summary><p>Ne. Funkce vynuluje svou kopii. Aby to fungovalo, musí brát <code>Bod *b</code>, uvnitř psát <code>b-&gt;x = 0;</code> a volat se jako <code>nuluj(&amp;p);</code>.</p></details>
+<h2>3. Řetězce ve struktuře</h2>
+<p>Když má struktura člen <code>char nazev[50]</code>, nemůžeš do něj přiřadit řetězec rovnítkem. Pole se v C přiřadit nedá, musíš text zkopírovat přes <code>strcpy</code>:</p>
+<pre class="code">Kniha k;
+k.nazev = &quot;Babicka&quot;;          /* CHYBA, nepujde prelozit */
+strcpy(k.nazev, &quot;Babicka&quot;);   /* spravne */
+</pre><p>Při inicializaci to jde, protože tam se pole jen naplní: <code>Kniha k = { "Babicka", 1855, 199.0f };</code></p>
+<div class="box trap"><p><b>Pozor na délku:</b> do <code>char nazev[50]</code> se vejde nejvýš 49 znaků a <code>'\0'</code>. Když zkopíruješ delší text, přepíšeš paměť za polem. Když zadání neříká maximální délku, ulož řetězec do dynamické paměti (viz <a href="dynamicka-pamet.html">Dynamická alokace</a>).</p></div>
+<h2>4. Pole struktur</h2>
+<p>Struktury se nejčastěji ukládají do pole. <code>knihy[i]</code> je jedna celá struktura a <code>knihy[i].rok</code> její člen. Program níže načte knihy ze vstupu ve tvaru <code>nazev rok cena</code>, najde nejstarší a spočítá průměrnou cenu:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char nazev[50];
+    int rok;
+    float cena;
+} Kniha;
+
+int main(void)
+{
+    Kniha knihy[100];
+    int pocet = 0;
+    char radek[101];
+
+    while (pocet &lt; 100 &amp;&amp; fgets(radek, sizeof(radek), stdin) != NULL) {
+        char *nazev = strtok(radek, &quot; \n&quot;);
+        char *rok = strtok(NULL, &quot; \n&quot;);
+        char *cena = strtok(NULL, &quot; \n&quot;);
+        if (nazev == NULL || rok == NULL || cena == NULL || strlen(nazev) &gt;= 50) {
+            continue;
+        }
+        strcpy(knihy[pocet].nazev, nazev);
+        knihy[pocet].rok = atoi(rok);
+        knihy[pocet].cena = (float) atof(cena);
+        pocet++;
+    }
+    if (pocet == 0) {
+        return 0;
+    }
+
+    int nejstarsi = 0;
+    float soucet = 0;
+    for (int i = 0; i &lt; pocet; i++) {
+        if (knihy[i].rok &lt; knihy[nejstarsi].rok) {
+            nejstarsi = i;
+        }
+        soucet += knihy[i].cena;
+    }
+    printf(&quot;Nejstarsi: %s (%d)\n&quot;, knihy[nejstarsi].nazev, knihy[nejstarsi].rok);
+    printf(&quot;Prumerna cena: %.2f\n&quot;, soucet / pocet);
+    return 0;
+}
+</pre><div class="lbl">stdin</div><pre class="io in">Hobit 1937 249
+Duna 1965 399.90
+Babicka 1855 159
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+Nejstarsi: Babicka (1855)
+Prumerna cena: 269.30
+</pre><p>Všimni si, že si pamatujeme <b>index</b> nejstarší knihy, ne její kopii. Na konci přes něj vypíšeme všechny údaje.</p>
+<h3>Vnořené struktury</h3>
+<p>Člen struktury může být zase struktura. Pak se tečky řetězí:</p>
+<pre class="code">typedef struct {
+    int den, mesic, rok;
+} Datum;
+
+typedef struct {
+    char jmeno[30];
+    Datum narozeni;
+} Osoba;
+
+Osoba o = { &quot;Jan&quot;, { 12, 5, 2004 } };
+printf(&quot;%s se narodil v roce %d\n&quot;, o.jmeno, o.narozeni.rok);
+</pre><h2>5. Řazení pole struktur přes qsort</h2>
+<p><code>qsort</code> ze <code>stdlib.h</code> umí seřadit jakékoli pole. Potřebuje vědět, kde pole začíná, kolik má prvků, jak je jeden prvek velký a jak dva prvky porovnat. Porovnání napíšeš jako funkci, která dostane dva ukazatele <code>const void *</code>:</p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char jmeno[20];
+    int body;
+} Hrac;
+
+/* zaporne: a patri pred b, kladne: a patri za b, 0: stejne */
+int podle_bodu(const void *a, const void *b)
+{
+    const Hrac *x = a;
+    const Hrac *y = b;
+    if (x-&gt;body != y-&gt;body) {
+        return y-&gt;body - x-&gt;body;            /* vic bodu driv */
+    }
+    return strcmp(x-&gt;jmeno, y-&gt;jmeno);      /* pri shode abecedne */
+}
+
+int main(void)
+{
+    Hrac h[] = { { &quot;Petr&quot;, 12 }, { &quot;Anna&quot;, 30 }, { &quot;Eva&quot;, 12 }, { &quot;Ota&quot;, 5 } };
+    int n = sizeof(h) / sizeof(h[0]);
+
+    qsort(h, n, sizeof(Hrac), podle_bodu);
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot;%d. %-6s %3d\n&quot;, i + 1, h[i].jmeno, h[i].body);
+    }
+    return 0;
+}
+</pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
+1. Anna    30
+2. Eva     12
+3. Petr    12
+4. Ota      5
+</pre><p>Uvnitř porovnávací funkce si <code>const void *</code> převedeš na ukazatel na svou strukturu a dál pracuješ přes <code>-&gt;</code>. Odčítání <code>y-&gt;body - x-&gt;body</code> řadí sestupně, prohozením na <code>x-&gt;body - y-&gt;body</code> řadíš vzestupně.</p>
+<div class="box trap"><p><b>Pozor u desetinných čísel:</b> porovnávací funkce vrací <code>int</code>. Rozdíl <code>0.4</code> by se oříznul na <code>0</code> a prvky by vypadaly stejně. U <code>double</code> proto vracej výsledek podmínek: <code>if (a &lt; b) return -1; if (a &gt; b) return 1; return 0;</code></p></div>
+<details class="recall"><summary>Zkus si: Jak by vypadal výpis, kdyby <code>podle_bodu</code> vracela jen <code>y-&gt;body - x-&gt;body</code> bez druhého řazení?</summary><p>Anna by byla první a Ota poslední, ale pořadí Petra a Evy (oba 12 bodů) by nebylo jisté. <code>qsort</code> nezaručuje, že shodné prvky zůstanou v původním pořadí. Proto zadání skoro vždycky říká, jak řadit při shodě.</p></details>
+<h2>Cvičení</h2>
+<section class="task" id="c1">
+<h2>Cvičení 1: Body v rovině</h2>
+<div class="zad"><p>Napište program, který načte body v rovině a seřadí je podle vzdálenosti od počátku.</p>
+<ul>
+<li>Na každém řádku vstupu je bod ve tvaru <code>&lt;jmeno&gt; &lt;x&gt; &lt;y&gt;</code>, kde jméno má nejvýš 20 znaků bez mezer a <code>x</code>, <code>y</code> jsou celá čísla od <code>-10000</code> do <code>10000</code>. Bodů je nejvýš 100. Jména se mohou opakovat.</li>
+<li>Řádek, který nemá přesně tři části nebo má delší jméno, není bod: program na něj vypíše <code>Invalid line</code> a pokračuje dál.</li>
+<li>Každý bod uložte jako strukturu se jménem a souřadnicemi.</li>
+<li>Po načtení celého vstupu vypíše <code>Nearest: &lt;jmeno&gt; (&lt;x&gt;, &lt;y&gt;)</code> pro bod nejbližší počátku. Pak všechny body seřazené podle vzdálenosti od počátku vzestupně, při stejné vzdálenosti podle jména (<code>strcmp</code>), každý jako jméno zarovnané doleva na 10 znaků a vzdálenost na 8 znaků se dvěma desetinnými místy (<code>%-10s%8.2f</code>). Nakonec <code>Farthest: &lt;jmeno&gt; (&lt;x&gt;, &lt;y&gt;)</code> pro poslední bod v tomto pořadí.</li>
+<li>Když nebyl načten žádný bod, vypíše jen <code>No points</code>.</li>
+</ul></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), přetáhni ho sem, nebo vlož kód. Web ho přeloží a pustí proti všem 8 testům, stejně jako Kelvin. Vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "A 3 4\nB -1 1\nC 0 0 7\nD 10 -2\nE 1 -1\n", "stdout": "Invalid line\nNearest: B (-1, 1)\nB             1.41\nE             1.41\nA             5.00\nD            10.20\nFarthest: D (10, -2)\n", "code": 0}, {"args": [], "stdin": "", "stdout": "No points\n", "code": 0}, {"args": [], "stdin": "jen_jmeno\n\nX 1\n", "stdout": "Invalid line\nInvalid line\nInvalid line\nNo points\n", "code": 0}, {"args": [], "stdin": "Start 0 0\n", "stdout": "Nearest: Start (0, 0)\nStart         0.00\nFarthest: Start (0, 0)\n", "code": 0}, {"args": [], "stdin": "Praha 50 14\nBrno 49 16\nOstrava 49 18\nPlzen 49 13\nOlomouc 49 17\n", "stdout": "Nearest: Plzen (49, 13)\nPlzen        50.70\nBrno         51.55\nOlomouc      51.87\nPraha        51.92\nOstrava      52.20\nFarthest: Ostrava (49, 18)\n", "code": 0}, {"args": [], "stdin": "p 5 0\np 0 5\np -5 0\nq 3 -4\n", "stdout": "Nearest: p (5, 0)\np             5.00\np             5.00\np             5.00\nq             5.00\nFarthest: q (3, -4)\n", "code": 0}, {"args": [], "stdin": "velmidlouhejmenobodu123 1 1\nok -7 -24\n", "stdout": "Invalid line\nNearest: ok (-7, -24)\nok           25.00\nFarthest: ok (-7, -24)\n", "code": 0}, {"args": [], "stdin": "M -10000 10000\nN 10000 -10000\nO 1 1\n", "stdout": "Nearest: O (1, 1)\nO             1.41\nM         14142.14\nN         14142.14\nFarthest: N (10000, -10000)\n", "code": 0}]</script>
+</div>
+<details class="more"><summary>Testy</summary>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">A 3 4
+B -1 1
+C 0 0 7
+D 10 -2
+E 1 -1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Invalid line
+Nearest: B (-1, 1)
+B             1.41
+E             1.41
+A             5.00
+D            10.20
+Farthest: D (10, -2)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in"><i>(empty)</i></pre>
+<div class="lbl">stdout</div><pre class="io out">No points
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">jen_jmeno
+
+X 1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Invalid line
+Invalid line
+Invalid line
+No points
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Start 0 0
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Nearest: Start (0, 0)
+Start         0.00
+Farthest: Start (0, 0)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">Praha 50 14
+Brno 49 16
+Ostrava 49 18
+Plzen 49 13
+Olomouc 49 17
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Nearest: Plzen (49, 13)
+Plzen        50.70
+Brno         51.55
+Olomouc      51.87
+Praha        51.92
+Ostrava      52.20
+Farthest: Ostrava (49, 18)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">p 5 0
+p 0 5
+p -5 0
+q 3 -4
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Nearest: p (5, 0)
+p             5.00
+p             5.00
+p             5.00
+q             5.00
+Farthest: q (3, -4)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">velmidlouhejmenobodu123 1 1
+ok -7 -24
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Invalid line
+Nearest: ok (-7, -24)
+ok           25.00
+Farthest: ok (-7, -24)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 07</b> <span class="tname">(test_07)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">M -10000 10000
+N 10000 -10000
+O 1 1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Nearest: O (1, 1)
+O             1.41
+M         14142.14
+N         14142.14
+Farthest: N (10000, -10000)
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+</details>
+<details class="recall"><summary>Nápověda</summary><p>Vzdálenost je <code>sqrt(x*x + y*y)</code> z <code>math.h</code> (při překladu přidej <code>-lm</code>). Body ulož do pole struktur, seřaď přes <code>qsort</code> a nejbližší bod je pak na indexu 0, nejvzdálenější na posledním. V porovnávací funkci porovnávej vzdálenosti přes <code>&lt;</code> a <code>&gt;</code>, ne odčítáním.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/lekce/body.c" download>body.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;math.h&gt;
+
+#define MAX_POINTS 100
+
+typedef struct {
+    char name[21];
+    int x;
+    int y;
+} Point;
+
+double distance(Point p)
+{
+    return sqrt((double) p.x * p.x + (double) p.y * p.y);
+}
+
+int compare(const void *a, const void *b)
+{
+    const Point *p = a;
+    const Point *q = b;
+    double dp = distance(*p), dq = distance(*q);
+    if (dp &lt; dq) return -1;
+    if (dp &gt; dq) return 1;
+    return strcmp(p-&gt;name, q-&gt;name);
+}
+
+int main(void)
+{
+    Point points[MAX_POINTS];
+    int count = 0;
+    char line[101];
+
+    while (fgets(line, sizeof(line), stdin) != NULL &amp;&amp; count &lt; MAX_POINTS) {
+        char *name = strtok(line, &quot; \n&quot;);
+        char *xs = strtok(NULL, &quot; \n&quot;);
+        char *ys = strtok(NULL, &quot; \n&quot;);
+        if (name == NULL || xs == NULL || ys == NULL || strtok(NULL, &quot; \n&quot;) != NULL
+            || strlen(name) &gt; 20) {
+            printf(&quot;Invalid line\n&quot;);
+            continue;
+        }
+        Point p;
+        strcpy(p.name, name);
+        p.x = atoi(xs);
+        p.y = atoi(ys);
+        points[count++] = p;
+    }
+
+    if (count == 0) {
+        printf(&quot;No points\n&quot;);
+        return 0;
+    }
+
+    qsort(points, count, sizeof(Point), compare);
+    printf(&quot;Nearest: %s (%d, %d)\n&quot;, points[0].name, points[0].x, points[0].y);
+    for (int i = 0; i &lt; count; i++) {
+        printf(&quot;%-10s%8.2f\n&quot;, points[i].name, distance(points[i]));
+    }
+
+    Point far = points[count - 1];
+    printf(&quot;Farthest: %s (%d, %d)\n&quot;, far.name, far.x, far.y);
+    return 0;
+}
+</pre></details>
+</section>
+<section class="task" id="c2">
+<h2>Cvičení 2: Zlomky</h2>
+<div class="zad"><p>Napište kalkulačku se zlomky. Zlomek reprezentujte strukturou s čitatelem a jmenovatelem a operace napište jako funkce, které zlomky berou a vracejí.</p>
+<ul>
+<li>Každý řádek vstupu obsahuje příklad ve tvaru <code>a/b &lt;op&gt; c/d</code>, kde <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code> jsou celá čísla (v absolutní hodnotě nejvýš 1000) a <code>&lt;op&gt;</code> je jeden ze znaků <code>+</code> <code>-</code> <code>*</code> <code>/</code>. Části jsou oddělené jednou mezerou.</li>
+<li>Pro každý řádek vypište výsledek v základním tvaru <code>p/q</code> se jmenovatelem kladným. Když je jmenovatel výsledku <code>1</code>, vypište jen <code>p</code> (i pro nulu vypište <code>0</code>).</li>
+<li>Když řádek nemá tento tvar, některý jmenovatel je nula nebo je operátor jiný, vypište <code>Invalid input</code>. Když se dělí nulovým zlomkem, vypište <code>Division by zero</code>.</li>
+</ul></div>
+<div class="judge">
+<h3>Odevzdat řešení</h3>
+<p class="side">Vyber svůj soubor <code>.c</code> (případně i <code>.h</code>), přetáhni ho sem, nebo vlož kód. Web ho přeloží a pustí proti všem 7 testům, stejně jako Kelvin. Vše běží v prohlížeči.</p>
+<div class="jrow"><input type="file" accept=".c,.h" multiple> <span class="side">nebo</span></div>
+<textarea rows="6" spellcheck="false" placeholder="#include &lt;stdio.h&gt;&#10;&#10;int main(void) { ... }"></textarea>
+<button type="button" class="tbtn jrun">Spustit testy</button>
+<div class="jstatus"></div><div class="jres"></div>
+<script type="application/json">[{"args": [], "stdin": "1/2 + 1/3\n3/4 - 3/4\n2/3 * 3/2\n1/2 / 0/5\n", "stdout": "5/6\n0\n1\nDivision by zero\n", "code": 0}, {"args": [], "stdin": "-4/6 / 2/-3\n7/3 - 1/3\n", "stdout": "1\n2\n", "code": 0}, {"args": [], "stdin": "1/0 + 1/2\n5/1 * 7\nx\n1/2 % 1/3\n", "stdout": "Invalid input\nInvalid input\nInvalid input\nInvalid input\n", "code": 0}, {"args": [], "stdin": "", "stdout": "", "code": 0}, {"args": [], "stdin": "1/3 - 1/2\n10/4 + 0/7\n-1/-2 * 4/1\n", "stdout": "-1/6\n5/2\n2\n", "code": 0}, {"args": [], "stdin": "1000/999 * 999/1000\n-1000/1 - 1000/1\n3/7 / -9/14\n", "stdout": "1\n-2000\n-2/3\n", "code": 0}, {"args": [], "stdin": "1/2 +\n1/2 + 1/2 + 1/2\n0/3 / 4/5\n", "stdout": "Invalid input\nInvalid input\n0\n", "code": 0}]</script>
+</div>
+<details class="more"><summary>Testy</summary>
+<div class="run">
+<div class="rh"><b>Test 00</b> <span class="tname">(test_00)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">1/2 + 1/3
+3/4 - 3/4
+2/3 * 3/2
+1/2 / 0/5
+</pre>
+<div class="lbl">stdout</div><pre class="io out">5/6
+0
+1
+Division by zero
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 01</b> <span class="tname">(test_01)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">-4/6 / 2/-3
+7/3 - 1/3
+</pre>
+<div class="lbl">stdout</div><pre class="io out">1
+2
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 02</b> <span class="tname">(test_02)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">1/0 + 1/2
+5/1 * 7
+x
+1/2 % 1/3
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Invalid input
+Invalid input
+Invalid input
+Invalid input
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 03</b> <span class="tname">(test_03)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in"><i>(empty)</i></pre>
+<div class="lbl">stdout</div><pre class="io out"></pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 04</b> <span class="tname">(test_04)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">1/3 - 1/2
+10/4 + 0/7
+-1/-2 * 4/1
+</pre>
+<div class="lbl">stdout</div><pre class="io out">-1/6
+5/2
+2
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 05</b> <span class="tname">(test_05)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">1000/999 * 999/1000
+-1000/1 - 1000/1
+3/7 / -9/14
+</pre>
+<div class="lbl">stdout</div><pre class="io out">1
+-2000
+-2/3
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div><div class="run">
+<div class="rh"><b>Test 06</b> <span class="tname">(test_06)</span></div>
+<code class="cmd">$ ./main</code>
+<div class="lbl">stdin</div><pre class="io in">1/2 +
+1/2 + 1/2 + 1/2
+0/3 / 4/5
+</pre>
+<div class="lbl">stdout</div><pre class="io out">Invalid input
+Invalid input
+0
+</pre>
+<details class="cmp"><summary>Porovnat s mým výstupem</summary>
+<textarea rows="5" spellcheck="false" placeholder="Vlož sem, co vypsal tvůj program"></textarea>
+<button type="button" class="tbtn">Porovnat</button><div class="cres"></div></details>
+</div>
+</details>
+<details class="recall"><summary>Nápověda</summary><p>Pomocná funkce <code>gcd</code> (Eukleidův algoritmus) zlomek zkrátí: čitatel i jmenovatel vyděl jejich největším společným dělitelem. Záporné znaménko přesuň do čitatele. Zlomek z textu <code>"3/4"</code> načteš třeba přes <code>sscanf(s, "%d/%d", &amp;a, &amp;b)</code>, ten pracuje s řetězcem, ne se vstupem. Řádek rozdělíš na tři části přes <code>strtok</code>.</p></details>
+<details class="recall sol"><summary>Referenční řešení</summary>
+<p class="side">Zkus to nejdřív sám. Soubor ke stažení: <a href="../reseni/lekce/zlomky.c" download>zlomky.c</a></p>
+<pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    int num;   /* citatel */
+    int den;   /* jmenovatel, vzdy kladny */
+} Fraction;
+
+int gcd(int a, int b)
+{
+    if (a &lt; 0) a = -a;
+    while (b != 0) {
+        int t = a % b;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+
+Fraction reduce(Fraction f)
+{
+    if (f.den &lt; 0) {
+        f.num = -f.num;
+        f.den = -f.den;
+    }
+    int g = gcd(f.num, f.den);
+    if (g &gt; 1) {
+        f.num /= g;
+        f.den /= g;
+    }
+    return f;
+}
+
+/* Precte zlomek &quot;a/b&quot;, vrati 1 pri uspechu. */
+int parse(const char *s, Fraction *out)
+{
+    int a, b;
+    char rest;
+    if (sscanf(s, &quot;%d/%d%c&quot;, &amp;a, &amp;b, &amp;rest) != 2 || b == 0) {
+        return 0;
+    }
+    out-&gt;num = a;
+    out-&gt;den = b;
+    *out = reduce(*out);
+    return 1;
+}
+
+void print(Fraction f)
+{
+    if (f.den == 1) printf(&quot;%d\n&quot;, f.num);
+    else printf(&quot;%d/%d\n&quot;, f.num, f.den);
+}
+
+int main(void)
+{
+    char line[101];
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        char *left = strtok(line, &quot; \n&quot;);
+        char *op = strtok(NULL, &quot; \n&quot;);
+        char *right = strtok(NULL, &quot; \n&quot;);
+        Fraction a, b, r;
+        if (left == NULL || op == NULL || right == NULL || strtok(NULL, &quot; \n&quot;) != NULL
+            || strlen(op) != 1 || !parse(left, &amp;a) || !parse(right, &amp;b)) {
+            printf(&quot;Invalid input\n&quot;);
+            continue;
+        }
+        switch (op[0]) {
+        case &#x27;+&#x27;: r.num = a.num * b.den + b.num * a.den; r.den = a.den * b.den; break;
+        case &#x27;-&#x27;: r.num = a.num * b.den - b.num * a.den; r.den = a.den * b.den; break;
+        case &#x27;*&#x27;: r.num = a.num * b.num; r.den = a.den * b.den; break;
+        case &#x27;/&#x27;:
+            if (b.num == 0) {
+                printf(&quot;Division by zero\n&quot;);
+                continue;
+            }
+            r.num = a.num * b.den;
+            r.den = a.den * b.num;
+            break;
+        default:
+            printf(&quot;Invalid input\n&quot;);
+            continue;
+        }
+        print(reduce(r));
+    }
+    return 0;
+}
+</pre></details>
+</section>
+
+<nav class="crumbs"><a href="../index.html">← Menu</a> · <a href="argumenty.html">← Argumenty</a> · <a href="dynamicka-pamet.html">Dynamická alokace →</a></nav>
+</main>
+<script src="../assets/upr.js?v=4"></script>
+<script src="../assets/judge.js?v=5"></script>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>
