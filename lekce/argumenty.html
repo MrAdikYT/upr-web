@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Argumenty příkazové řádky: UPR</title>
-<link rel="stylesheet" href="../assets/course.css?v=4">
+<link rel="stylesheet" href="../assets/course.css?v=5">
 </head>
 <body>
 <nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
@@ -21,6 +21,26 @@
 <li>jak zkontrolovat počet parametrů a vypsat <code>Wrong parameters</code>,</li>
 <li>jak zpracovat přepínače jako <code>-u</code> nebo <code>-n 5</code> v libovolném pořadí.</li>
 </ul></div>
+<div class="box rule fmt"><p><b>Připomenutí: jak čte printf</b></p>
+<p><code>printf("Mam %d let a jmenuji se %s\n", vek, jmeno);</code> vypíše text v uvozovkách. Každou <b>značku</b> začínající <code>%</code> nahradí hodnotou za čárkou, první značku první hodnotou, druhou druhou a tak dál.</p>
+<table><tr><th>značka</th><th>dosadí</th><th>příklad výstupu</th></tr>
+<tr><td><code>%d</code></td><td>celé číslo (<code>int</code>)</td><td>42</td></tr>
+<tr><td><code>%ld</code></td><td>velké celé číslo (<code>long</code>)</td><td>42</td></tr>
+<tr><td><code>%f</code>, <code>%.2f</code></td><td>desetinné číslo, <code>.2</code> = dvě desetinná místa</td><td>3.14</td></tr>
+<tr><td><code>%c</code></td><td>jeden znak (<code>char</code>)</td><td>A</td></tr>
+<tr><td><code>%s</code></td><td>řetězec (text)</td><td>Petr</td></tr>
+<tr><td><code>%3d</code>, <code>%-10s</code></td><td>číslo zarovnané doprava na 3 znaky, text doleva na 10 znaků</td><td><code>&nbsp;&nbsp;7</code>, <code>Petr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code></td></tr>
+<tr><td><code>%02d</code></td><td>číslo na 2 znaky, zleva doplněné nulami</td><td>07</td></tr>
+</table>
+<p>Některé znaky se v textu musí zapsat přes zpětné lomítko <code>\</code>:</p>
+<table><tr><th>zápis</th><th>znamená</th></tr>
+<tr><td><code>\n</code></td><td>konec řádku (odřádkování)</td></tr>
+<tr><td><code>\t</code></td><td>tabulátor</td></tr>
+<tr><td><code>\"</code></td><td>uvozovka (samotná <code>"</code> by ukončila text)</td></tr>
+<tr><td><code>\\</code></td><td>zpětné lomítko</td></tr>
+<tr><td><code>%%</code></td><td>znak procenta</td></tr>
+<tr><td><code>'\0'</code></td><td>znak s kódem 0, konec řetězce (ve <code>printf</code> ho nepíšeš, ale potkáš ho u řetězců)</td></tr>
+</table></div>
 <h2>1. Odkud se parametry berou</h2>
 <p>Když program spouštíš z terminálu, můžeš za jeho název napsat další slova. Terminál je rozdělí podle mezer a předá je funkci <code>main</code>. Aby je <code>main</code> dostala, musí mít dva parametry:</p>
 <pre class="code">int main(int argc, char **argv)
@@ -55,7 +75,8 @@ argv[0] = &quot;./main&quot;
 argv[1] = &quot;Petr&quot;
 argv[2] = &quot;20&quot;
 argv[3] = &quot;ahoj svete&quot;
-</pre><p>Poslední parametr je v uvozovkách, takže přišel jako jeden argument i s mezerou. Bez uvozovek by to byly dva argumenty <code>ahoj</code> a <code>svete</code>.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>int main(int argc, char **argv)</code></td><td><code>main</code> dostane počet argumentů (<code>argc</code>) a pole argumentů (<code>argv</code>).</td></tr><tr><td><code>printf(&quot;argc = %d\n&quot;, argc);</code></td><td>Vypíše text <code>argc = </code>, za <code>%d</code> dosadí číslo <code>argc</code> a <code>\n</code> ukončí řádek. Třeba <code>argc = 4</code>.</td></tr><tr><td><code>for (int i = 0; i &lt; argc; i++)</code></td><td><code>i</code> postupně nabude hodnot 0, 1, 2, … až <code>argc - 1</code>, tedy indexy všech argumentů.</td></tr><tr><td><code>printf(&quot;argv[%d] = \&quot;%s\&quot;\n&quot;, i, argv[i]);</code></td><td>Vypíše jeden argument, třeba <code>argv[1] = "Petr"</code>. Po částech: <code>argv[</code> se vypíše, jak je. <code>%d</code> se nahradí číslem <code>i</code>. <code>] = </code> se vypíše, jak je. <code>\"</code> je uvozovka (samotná <code>"</code> by ukončila text). <code>%s</code> se nahradí řetězcem <code>argv[i]</code>. Pak zase uvozovka <code>\"</code> a odřádkování <code>\n</code>.</td></tr></table></div>
+<p>Poslední parametr je v uvozovkách, takže přišel jako jeden argument i s mezerou. Bez uvozovek by to byly dva argumenty <code>ahoj</code> a <code>svete</code>.</p>
 <details class="recall"><summary>Zkus si: Kolik je <code>argc</code> u <code>./prog -v a b</code> a co je v <code>argv[1]</code>?</summary><p><code>argc</code> je 4 (<code>./prog</code>, <code>-v</code>, <code>a</code>, <code>b</code>). V <code>argv[1]</code> je řetězec <code>"-v"</code>.</p></details>
 <h2>2. Kontrola počtu parametrů</h2>
 <p>Než sáhneš na <code>argv[1]</code>, musíš vědět, že tam vůbec něco je. Když program spustíš bez parametrů, <code>argv[1]</code> je <code>NULL</code> a práce s ním program shodí. Proto je kontrola <code>argc</code> vždycky <b>první</b> věc v <code>main</code>:</p>
@@ -72,7 +93,8 @@ int main(int argc, char **argv)
 }
 </pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main Petr
 Ahoj, Petr!
-</pre><p><code>return 1;</code> z <code>main</code> nastaví <b>návratový kód</b> programu. Kelvin ho kontroluje stejně jako výstup: při chybě parametrů se obvykle čeká <code>1</code>, jinak <code>0</code>. V terminálu ho zjistíš příkazem <code>echo $?</code> hned po doběhnutí programu.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>if (argc != 2)</code></td><td><code>!=</code> znamená „není rovno“. Chceme přesně jeden parametr, tedy <code>argc</code> 2 (název programu a parametr).</td></tr><tr><td><code>printf(&quot;Wrong parameters\n&quot;);</code></td><td>Chybová hláška přesně podle zadání, i s <code>\n</code>.</td></tr><tr><td><code>return 1;</code></td><td>Ukončí <code>main</code>, a tím celý program, s návratovým kódem 1 (chyba). Nic za tím se už neprovede.</td></tr><tr><td><code>printf(&quot;Ahoj, %s!\n&quot;, argv[1]);</code></td><td>Za <code>%s</code> dosadí text prvního parametru: <code>Ahoj, Petr!</code></td></tr><tr><td><code>return 0;</code></td><td>Program skončil v pořádku.</td></tr></table></div>
+<p><code>return 1;</code> z <code>main</code> nastaví <b>návratový kód</b> programu. Kelvin ho kontroluje stejně jako výstup: při chybě parametrů se obvykle čeká <code>1</code>, jinak <code>0</code>. V terminálu ho zjistíš příkazem <code>echo $?</code> hned po doběhnutí programu.</p>
 <div class="box trap"><p><b>Pozor:</b> <code>argc != 2</code> znamená „chci přesně jeden parametr“. Kdyby zadání povolovalo jeden nebo dva, napiš <code>argc &lt; 2 || argc &gt; 3</code>. Vždycky si přepočítej, že <code>argc</code> zahrnuje i název programu.</p></div>
 <h2>3. Z textu číslo</h2>
 <p>Parametr <code>"20"</code> musíš převést na <code>int</code>. Nejrychlejší je <code>atoi</code> ze <code>stdlib.h</code>:</p>
@@ -99,7 +121,8 @@ int main(int argc, char **argv)
 abc: neni cislo
 12abc: neni cislo
 -7: cislo -7
-</pre><p>Jak podmínka funguje:</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>for (int i = 1; i &lt; argc; i++)</code></td><td>Začínáme od 1, protože <code>argv[0]</code> je název programu.</td></tr><tr><td><code>char *end;</code></td><td>Sem nám <code>strtol</code> uloží adresu znaku, na kterém čtení čísla skončilo.</td></tr><tr><td><code>long n = strtol(argv[i], &amp;end, 10);</code></td><td>Převede text na číslo typu <code>long</code>. Druhý parametr je adresa proměnné <code>end</code> (proto <code>&amp;</code>), třetí je soustava, 10 = desítková.</td></tr><tr><td><code>if (end == argv[i] || *end != &#x27;\0&#x27;)</code></td><td><code>||</code> je „nebo“. Číslo neplatí, když se nepřečetla ani jedna číslice (<code>end</code> zůstal na začátku), nebo když za číslem ještě něco zbylo (<code>*end</code> není konec řetězce).</td></tr><tr><td><code>printf(&quot;%s: cislo %ld\n&quot;, argv[i], n);</code></td><td><code>%s</code> dosadí text argumentu, <code>%ld</code> číslo typu <code>long</code> (<code>l</code> jako long).</td></tr></table></div>
+<p>Jak podmínka funguje:</p>
 <table><tr><th>argument</th><th>kde skončil <code>end</code></th><th>výsledek</th></tr>
 <tr><td><code>"42"</code></td><td>na <code>'\0'</code> za číslem</td><td>číslo</td></tr>
 <tr><td><code>"abc"</code></td><td>hned na začátku, <code>end == argv[i]</code></td><td>není číslo</td></tr>
@@ -113,7 +136,8 @@ abc: neni cislo
 <pre class="code">if (strcmp(argv[1], &quot;-v&quot;) == 0) {
     /* parametr je presne -v */
 }
-</pre><p>Na jednotlivé znaky se můžeš podívat přímo: <code>argv[1][0]</code> je první znak prvního parametru. Tak třeba poznáš, že parametr začíná pomlčkou: <code>argv[i][0] == '-'</code>.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>strcmp(argv[1], &quot;-v&quot;)</code></td><td>Porovná dva řetězce znak po znaku. Vrátí 0, když jsou stejné, jinak záporné nebo kladné číslo podle abecedy.</td></tr><tr><td><code>== 0</code></td><td>Proto se ptáme na rovnost nule: „řetězce jsou stejné“.</td></tr></table></div>
+<p>Na jednotlivé znaky se můžeš podívat přímo: <code>argv[1][0]</code> je první znak prvního parametru. Tak třeba poznáš, že parametr začíná pomlčkou: <code>argv[i][0] == '-'</code>.</p>
 <h2>5. Přepínače v libovolném pořadí</h2>
 <p>Programy často berou přepínače, které můžou být kdekoli: <code>./prog -u soubor</code> i <code>./prog soubor -u</code>. Postup je vždy stejný: projdi všechny argumenty cyklem a podle každého si nastav proměnnou (příznak).</p>
 <p>Přepínač s hodnotou, třeba <code>-n 5</code>, zabírá <b>dva</b> argumenty. Než přečteš hodnotu, zkontroluj, že ještě existuje (<code>i + 1 &lt; argc</code>), a po přečtení posuň <code>i</code> o jedno navíc, aby se hodnota nezpracovala znovu.</p>
@@ -158,7 +182,8 @@ int main(int argc, char **argv)
 Ahoj, Eva!
 Ahoj, Eva!
 (pozdraveno 2x)
-</pre><p>Projdeme si cyklus pro <code>./main -n 2 Eva -v</code> krok po kroku:</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>int verbose = 0;</code></td><td>Příznak: 0 = přepínač <code>-v</code> nebyl, 1 = byl. Na začátku předpokládáme, že nebyl.</td></tr><tr><td><code>int count = 1;</code></td><td>Výchozí počet opakování, když <code>-n</code> nikdo nezadá.</td></tr><tr><td><code>const char *name = NULL;</code></td><td>Ukazatel na jméno z argumentů. <code>NULL</code> znamená „zatím žádné“.</td></tr><tr><td><code>if (strcmp(argv[i], &quot;-v&quot;) == 0)</code></td><td>Je aktuální argument přesně <code>-v</code>?</td></tr><tr><td><code>if (i + 1 &gt;= argc)</code></td><td>Za <code>-n</code> musí následovat číslo. Když <code>-n</code> byl poslední argument, číslo chybí.</td></tr><tr><td><code>count = atoi(argv[i + 1]);</code></td><td>Hodnota je v <b>následujícím</b> argumentu, proto <code>i + 1</code>.</td></tr><tr><td><code>i++;</code></td><td>Posune <code>i</code> o jedno navíc, aby se číslo v dalším kroku cyklu nezpracovalo jako jméno.</td></tr><tr><td><code>name = argv[i];</code></td><td>Cokoli jiného bereme jako jméno. Ukládáme jen ukazatel, text zůstává v <code>argv</code>.</td></tr><tr><td><code>if (name == NULL)</code></td><td>Když cyklus žádné jméno nenašel, je to chyba parametrů.</td></tr><tr><td><code>if (verbose)</code></td><td>V C je každé nenulové číslo „pravda“, takže tohle je totéž jako <code>if (verbose != 0)</code>.</td></tr><tr><td><code>printf(&quot;(pozdraveno %dx)\n&quot;, count);</code></td><td><code>%d</code> dosadí <code>count</code>, písmeno <code>x</code> za ním je obyčejný text: <code>(pozdraveno 2x)</code>.</td></tr></table></div>
+<p>Projdeme si cyklus pro <code>./main -n 2 Eva -v</code> krok po kroku:</p>
 <table><tr><th><code>i</code></th><th><code>argv[i]</code></th><th>co se stane</th></tr>
 <tr><td>1</td><td><code>"-n"</code></td><td><code>count = atoi(argv[2]) = 2</code>, pak <code>i++</code> na 2</td></tr>
 <tr><td>3</td><td><code>"Eva"</code></td><td><code>name = "Eva"</code> (index 2 jsme přeskočili díky <code>i++</code>)</td></tr>

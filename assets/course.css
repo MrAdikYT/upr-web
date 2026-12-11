@@ -151,3 +151,10 @@ pre.lines{line-height:1.5}
 .dch .ws{color:var(--bad)}
 .dch.end{display:inline-block;width:.6em;border-bottom:2px solid var(--bad)}
 .nonl{font-style:italic;margin-left:6px}
+.rozbor{margin:6px 0 16px}
+table.rz{margin:4px 0 0;font-size:.93rem}
+table.rz td{padding:6px 8px;vertical-align:top}
+table.rz td:first-child{width:42%;white-space:pre-wrap;word-break:break-word}
+table.rz td:first-child code{background:none;padding:0;font-size:.85rem}
+@media (max-width:640px){table.rz td:first-child{width:auto}}
+.box.fmt table{margin:6px 0}

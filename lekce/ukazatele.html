@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ukazatele: UPR</title>
-<link rel="stylesheet" href="../assets/course.css?v=4">
+<link rel="stylesheet" href="../assets/course.css?v=5">
 </head>
 <body>
 <nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
@@ -21,6 +21,26 @@
 <li>jak spolu souvisí ukazatele a pole a co je aritmetika ukazatelů,</li>
 <li>jak procházet řetězec ukazatelem a čeho se vyvarovat (NULL, neinicializovaný ukazatel, adresa lokální proměnné).</li>
 </ul></div>
+<div class="box rule fmt"><p><b>Připomenutí: jak čte printf</b></p>
+<p><code>printf("Mam %d let a jmenuji se %s\n", vek, jmeno);</code> vypíše text v uvozovkách. Každou <b>značku</b> začínající <code>%</code> nahradí hodnotou za čárkou, první značku první hodnotou, druhou druhou a tak dál.</p>
+<table><tr><th>značka</th><th>dosadí</th><th>příklad výstupu</th></tr>
+<tr><td><code>%d</code></td><td>celé číslo (<code>int</code>)</td><td>42</td></tr>
+<tr><td><code>%ld</code></td><td>velké celé číslo (<code>long</code>)</td><td>42</td></tr>
+<tr><td><code>%f</code>, <code>%.2f</code></td><td>desetinné číslo, <code>.2</code> = dvě desetinná místa</td><td>3.14</td></tr>
+<tr><td><code>%c</code></td><td>jeden znak (<code>char</code>)</td><td>A</td></tr>
+<tr><td><code>%s</code></td><td>řetězec (text)</td><td>Petr</td></tr>
+<tr><td><code>%3d</code>, <code>%-10s</code></td><td>číslo zarovnané doprava na 3 znaky, text doleva na 10 znaků</td><td><code>&nbsp;&nbsp;7</code>, <code>Petr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code></td></tr>
+<tr><td><code>%02d</code></td><td>číslo na 2 znaky, zleva doplněné nulami</td><td>07</td></tr>
+</table>
+<p>Některé znaky se v textu musí zapsat přes zpětné lomítko <code>\</code>:</p>
+<table><tr><th>zápis</th><th>znamená</th></tr>
+<tr><td><code>\n</code></td><td>konec řádku (odřádkování)</td></tr>
+<tr><td><code>\t</code></td><td>tabulátor</td></tr>
+<tr><td><code>\"</code></td><td>uvozovka (samotná <code>"</code> by ukončila text)</td></tr>
+<tr><td><code>\\</code></td><td>zpětné lomítko</td></tr>
+<tr><td><code>%%</code></td><td>znak procenta</td></tr>
+<tr><td><code>'\0'</code></td><td>znak s kódem 0, konec řetězce (ve <code>printf</code> ho nepíšeš, ale potkáš ho u řetězců)</td></tr>
+</table></div>
 <h2>1. Adresa proměnné</h2>
 <p>Paměť počítače si můžeš představit jako dlouhou řadu očíslovaných přihrádek po jednom bajtu. Číslo přihrádky je <b>adresa</b>. Každá proměnná leží někde v paměti, takže má svou adresu. <code>int</code> zabírá obvykle 4 bajty za sebou a jeho adresa je adresa prvního z nich.</p>
 <pre class="code">int vek = 20;
@@ -35,7 +55,8 @@ int body = 7;
 <p><b>Ukazatel</b> je proměnná, do které se ukládá adresa. Typ ukazatele říká, na co ukazuje: <code>int *</code> je ukazatel na <code>int</code>, <code>char *</code> ukazatel na <code>char</code>.</p>
 <pre class="code">int vek = 20;
 int *p = &amp;vek;   /* p obsahuje adresu promenne vek */
-</pre><p>Hvězdička se v C používá ve dvou významech a to plete:</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>int vek = 20;</code></td><td>Obyčejná proměnná typu <code>int</code> s hodnotou 20. Leží někde v paměti, třeba na adrese 1000.</td></tr><tr><td><code>int *p</code></td><td><code>p</code> je ukazatel na <code>int</code>. Hvězdička v deklaraci říká „tohle bude držet adresu intu“.</td></tr><tr><td><code>= &amp;vek;</code></td><td><code>&amp;vek</code> je adresa proměnné <code>vek</code> (1000). Tu do <code>p</code> uložíme. Říkáme, že <code>p</code> <b>ukazuje na</b> <code>vek</code>.</td></tr></table></div>
+<p>Hvězdička se v C používá ve dvou významech a to plete:</p>
 <table><tr><th>kde</th><th>zápis</th><th>význam</th></tr>
 <tr><td>v deklaraci</td><td><code>int *p</code></td><td>„p je ukazatel na int“</td></tr>
 <tr><td>ve výrazu</td><td><code>*p</code></td><td>„hodnota na adrese, která je v p“ (dereference)</td></tr>
@@ -59,7 +80,8 @@ int main(void)
 vek = 20, *p = 20
 vek = 21, *p = 21
 vek = 30, *p = 30
-</pre><p><code>vek</code> a <code>*p</code> jsou dvě jména pro stejnou přihrádku v paměti. Proto změna jednoho je vidět i přes druhé.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>printf(&quot;vek = %d, *p = %d\n&quot;, vek, *p);</code></td><td>Vypíše dvě celá čísla (dvě značky <code>%d</code>). Za první se dosadí <code>vek</code>, za druhou <code>*p</code>, tedy hodnota na adrese v <code>p</code>. Obě jsou 20.</td></tr><tr><td><code>*p = 21;</code></td><td>Do přihrádky, na kterou <code>p</code> ukazuje, zapíše 21. Je to přihrádka proměnné <code>vek</code>, takže <code>vek</code> je teď 21.</td></tr><tr><td><code>vek = 30;</code></td><td>Změní <code>vek</code> přímo. <code>p</code> pořád ukazuje na stejné místo, takže <code>*p</code> je taky 30.</td></tr></table></div>
+<p><code>vek</code> a <code>*p</code> jsou dvě jména pro stejnou přihrádku v paměti. Proto změna jednoho je vidět i přes druhé.</p>
 <p>Ukazatel se dá přesměrovat jinam. Projdeme si krátký program řádek po řádku:</p>
 <pre class="code">int a = 1, b = 2;
 int *p = &amp;a;
@@ -82,7 +104,8 @@ p = &amp;b;
     a = b;
     b = tmp;      /* prohodi jen kopie */
 }
-</pre><p>Když funkci místo hodnot předáš <b>adresy</b>, může přes ně sáhnout na původní proměnné:</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>void prohod_spatne(int a, int b)</code></td><td>Funkce dostane <b>kopie</b> dvou čísel. <code>void</code> znamená, že nic nevrací.</td></tr><tr><td><code>int tmp = a; a = b; b = tmp;</code></td><td>Klasické prohození přes pomocnou proměnnou <code>tmp</code>. Prohodí ale jen kopie uvnitř funkce, proměnné volajícího zůstanou stejné.</td></tr></table></div>
+<p>Když funkci místo hodnot předáš <b>adresy</b>, může přes ně sáhnout na původní proměnné:</p>
 <pre class="code">#include &lt;stdio.h&gt;
 
 void prohod(int *a, int *b)
@@ -101,7 +124,8 @@ int main(void)
 }
 </pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
 x = 8, y = 3
-</pre><p>Tohle je ten samý důvod, proč se ve <code>scanf</code> píše <code>&amp;x</code>: funkce potřebuje vědět, kam má načtenou hodnotu zapsat.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>void prohod(int *a, int *b)</code></td><td>Funkce dostane dvě <b>adresy</b> intů, ne jejich hodnoty.</td></tr><tr><td><code>int tmp = *a;</code></td><td>Do <code>tmp</code> si uloží hodnotu na adrese <code>a</code> (u nás 3, hodnota <code>x</code>).</td></tr><tr><td><code>*a = *b;</code></td><td>Na adresu <code>a</code> (tedy do <code>x</code>) zapíše hodnotu z adresy <code>b</code> (8). Teď <code>x</code> = 8.</td></tr><tr><td><code>*b = tmp;</code></td><td>Na adresu <code>b</code> (do <code>y</code>) zapíše uloženou trojku. Teď <code>y</code> = 3.</td></tr><tr><td><code>prohod(&amp;x, &amp;y);</code></td><td>Volání: posíláme adresy <code>x</code> a <code>y</code>, proto <code>&amp;</code>.</td></tr><tr><td><code>printf(&quot;x = %d, y = %d\n&quot;, x, y);</code></td><td>Vypíše <code>x = 8, y = 3</code>. Za první <code>%d</code> se dosadí <code>x</code>, za druhé <code>y</code>, <code>\n</code> ukončí řádek.</td></tr></table></div>
+<p>Tohle je ten samý důvod, proč se ve <code>scanf</code> píše <code>&amp;x</code>: funkce potřebuje vědět, kam má načtenou hodnotu zapsat.</p>
 <h3>Víc výsledků z jedné funkce</h3>
 <p>Funkce může vrátit přes <code>return</code> jen jednu hodnotu. Když jich potřebuješ víc, předáš jí ukazatele, kam je má zapsat. Takovým parametrům se říká <b>výstupní</b>:</p>
 <pre class="code">#include &lt;stdio.h&gt;
@@ -122,12 +146,14 @@ int main(void)
 }
 </pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
 01:06:40
-</pre><details class="recall"><summary>Zkus si: Funkce má hlavičku <code>void zdvojnasob(int *x)</code>. Jak ji zavoláš, aby zdvojnásobila proměnnou <code>int n</code>, a jak bude vypadat její tělo?</summary><p>Volání <code>zdvojnasob(&amp;n);</code>, tělo <code>*x = *x * 2;</code> (nebo <code>*x *= 2;</code>).</p></details>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>void rozloz_cas(int sekundy, int *h, int *m, int *s)</code></td><td>První parametr je obyčejné číslo (vstup). Další tři jsou adresy, kam funkce zapíše výsledky (výstupy).</td></tr><tr><td><code>*h = sekundy / 3600;</code></td><td>Dělení dvou intů zahodí zbytek: 4000 / 3600 = 1. Výsledek zapíše na adresu <code>h</code>.</td></tr><tr><td><code>*m = sekundy / 60 % 60;</code></td><td>4000 / 60 = 66 minut celkem. <code>%</code> je <b>zbytek po dělení</b>: 66 % 60 = 6 minut navíc přes celou hodinu.</td></tr><tr><td><code>*s = sekundy % 60;</code></td><td>4000 % 60 = 40, zbytek sekund do celé minuty.</td></tr><tr><td><code>int h, m, s;</code></td><td>Proměnné pro výsledky. Hodnotu dostanou až ve funkci.</td></tr><tr><td><code>rozloz_cas(4000, &amp;h, &amp;m, &amp;s);</code></td><td>Pošleme číslo a adresy tří proměnných.</td></tr><tr><td><code>printf(&quot;%02d:%02d:%02d\n&quot;, h, m, s);</code></td><td><code>%02d</code> vypíše číslo aspoň na 2 znaky a zleva doplní nulou, takže 1 se vypíše jako <code>01</code>. Výsledek je <code>01:06:40</code>.</td></tr></table></div>
+<details class="recall"><summary>Zkus si: Funkce má hlavičku <code>void zdvojnasob(int *x)</code>. Jak ji zavoláš, aby zdvojnásobila proměnnou <code>int n</code>, a jak bude vypadat její tělo?</summary><p>Volání <code>zdvojnasob(&amp;n);</code>, tělo <code>*x = *x * 2;</code> (nebo <code>*x *= 2;</code>).</p></details>
 <h2>4. Ukazatele a pole</h2>
 <p>Prvky pole leží v paměti těsně za sebou. Když použiješ název pole ve výrazu, chová se jako <b>ukazatel na první prvek</b>:</p>
 <pre class="code">int cisla[4] = { 10, 20, 30, 40 };
 int *p = cisla;        /* totez jako &amp;cisla[0] */
-</pre><p>K ukazateli můžeš přičíst celé číslo. <code>p + 1</code> neznamená „o bajt dál“, ale „o jeden <b>prvek</b> dál“. U <code>int</code> se adresa posune o 4 bajty. Tomu se říká <b>aritmetika ukazatelů</b>.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>int cisla[4] = { 10, 20, 30, 40 };</code></td><td>Pole čtyř intů. V paměti leží těsně za sebou.</td></tr><tr><td><code>int *p = cisla;</code></td><td>Název pole se chová jako adresa jeho prvního prvku, takže <code>p</code> ukazuje na <code>cisla[0]</code>.</td></tr></table></div>
+<p>K ukazateli můžeš přičíst celé číslo. <code>p + 1</code> neznamená „o bajt dál“, ale „o jeden <b>prvek</b> dál“. U <code>int</code> se adresa posune o 4 bajty. Tomu se říká <b>aritmetika ukazatelů</b>.</p>
 <table><tr><th>výraz</th><th>totéž jako</th><th>hodnota</th></tr>
 <tr><td><code>*p</code></td><td><code>cisla[0]</code></td><td>10</td></tr>
 <tr><td><code>*(p + 2)</code></td><td><code>cisla[2]</code></td><td>30</td></tr>
@@ -171,7 +197,8 @@ int main(void)
 soucet: 9
 po uprave: 13
 od tretiho prvku: 9
-</pre><p>Co si z toho vzít:</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>int soucet(const int *pole, int n)</code></td><td>Funkce dostane ukazatel na první prvek pole a počet prvků. <code>const</code> znamená, že prvky jen čte. Vrací <code>int</code>.</td></tr><tr><td><code>s += pole[i];</code></td><td>Přičte <code>i</code>-tý prvek k součtu. <code>pole[i]</code> funguje s ukazatelem stejně jako s polem.</td></tr><tr><td><code>for (int *p = pole; p &lt; pole + n; p++)</code></td><td>Cyklus přes ukazatel: <code>p</code> začne na prvním prvku, <code>p++</code> ho posune na další prvek a cyklus skončí, když <code>p</code> dojde na <code>pole + n</code> (těsně za poslední prvek).</td></tr><tr><td><code>if (*p &lt; 0) { *p = 0; }</code></td><td><code>*p</code> je prvek, na který <code>p</code> právě ukazuje. Záporný přepíše na nulu přímo v původním poli.</td></tr><tr><td><code>int data[] = { 4, -1, 7, -3, 2 };</code></td><td>Pole bez zadané velikosti: překladač ji spočítá z hodnot (5).</td></tr><tr><td><code>int n = sizeof(data) / sizeof(data[0]);</code></td><td><code>sizeof(data)</code> je velikost celého pole v bajtech (20), <code>sizeof(data[0])</code> velikost jednoho prvku (4). Podíl je počet prvků, 5.</td></tr><tr><td><code>soucet(data + 2, n - 2)</code></td><td><code>data + 2</code> je adresa třetího prvku. Funkce tak sečte jen poslední tři prvky.</td></tr></table></div>
+<p>Co si z toho vzít:</p>
 <ul>
 <li>Funkce dostala ukazatel, takže <code>vynuluj_zaporne</code> mění <b>původní</b> pole. Pole se nekopíruje.</li>
 <li><code>const int *</code> slibuje, že funkce prvky jen čte.</li>
@@ -190,7 +217,8 @@ od tretiho prvku: 9
     }
     return p - s;     /* rozdil ukazatelu = pocet prvku mezi nimi */
 }
-</pre><p>Odečtením dvou ukazatelů do stejného pole dostaneš, kolik prvků je mezi nimi. Pro <code>"ahoj"</code> skončí <code>p</code> na <code>'\0'</code>, 4 znaky za začátkem.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>const char *p = s;</code></td><td>Pomocný ukazatel začne na prvním znaku řetězce.</td></tr><tr><td><code>while (*p != &#x27;\0&#x27;) { p++; }</code></td><td>Dokud znak, na který <code>p</code> ukazuje, není konec řetězce, posune <code>p</code> o znak dál.</td></tr><tr><td><code>return p - s;</code></td><td><code>p</code> teď ukazuje na <code>'\0'</code>. Rozdíl dvou ukazatelů je počet znaků mezi nimi, tedy délka.</td></tr></table></div>
+<p>Odečtením dvou ukazatelů do stejného pole dostaneš, kolik prvků je mezi nimi. Pro <code>"ahoj"</code> skončí <code>p</code> na <code>'\0'</code>, 4 znaky za začátkem.</p>
 <p>Ukazatelem můžeš řetězec i upravovat. Tahle funkce převede text na velká písmena přímo v původním poli:</p>
 <pre class="code">#include &lt;stdio.h&gt;
 #include &lt;ctype.h&gt;
@@ -213,14 +241,16 @@ int main(void)
 </pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
 AHOJ, SVETE!
 SVETE!
-</pre><div class="box trap"><p><b>Pole versus řetězcový literál:</b> <code>char text[] = "Ahoj";</code> vytvoří vlastní pole, které můžeš měnit. <code>char *text = "Ahoj";</code> jen ukazuje na text uložený v programu a jeho změna program shodí. Pro text, který se bude měnit, používej pole (nebo <code>malloc</code>). Pro literál piš raději <code>const char *</code>.</p></div>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>for (; *s != &#x27;\0&#x27;; s++)</code></td><td>Cyklus bez počáteční části (proto začíná středníkem). Běží, dokud <code>s</code> neukazuje na konec řetězce, a v každém kroku posune <code>s</code> o znak dál.</td></tr><tr><td><code>*s = (char) toupper((unsigned char) *s);</code></td><td><code>toupper</code> z <code>ctype.h</code> vrátí velké písmeno (ostatní znaky nechá). Výsledek zapíše zpět na stejné místo. Přetypování <code>(unsigned char)</code> a <code>(char)</code> jen uklidní překladač.</td></tr><tr><td><code>char text[] = &quot;Ahoj, svete!&quot;;</code></td><td>Pole znaků naplněné textem. Je naše, takže ho smíme měnit.</td></tr><tr><td><code>printf(&quot;%s\n&quot;, text + 6);</code></td><td><code>%s</code> vypisuje od zadané adresy až do <code>'\0'</code>. <code>text + 6</code> je adresa sedmého znaku, takže se vypíše <code>SVETE!</code>.</td></tr></table></div>
+<div class="box trap"><p><b>Pole versus řetězcový literál:</b> <code>char text[] = "Ahoj";</code> vytvoří vlastní pole, které můžeš měnit. <code>char *text = "Ahoj";</code> jen ukazuje na text uložený v programu a jeho změna program shodí. Pro text, který se bude měnit, používej pole (nebo <code>malloc</code>). Pro literál piš raději <code>const char *</code>.</p></div>
 <h2>6. NULL a nebezpečné ukazatele</h2>
 <p><code>NULL</code> je speciální hodnota, která znamená „neukazuje nikam“. Vracejí ji třeba <code>fgets</code> na konci vstupu, <code>strtok</code>, když už nejsou další slova, nebo <code>malloc</code>, když dojde paměť. Před dereferencí takový ukazatel vždycky zkontroluj:</p>
 <pre class="code">char *slovo = strtok(radek, &quot; \n&quot;);
 if (slovo != NULL) {
     printf(&quot;%s\n&quot;, slovo);
 }
-</pre><table><tr><th>chyba</th><th>příklad</th><th>proč je to špatně</th></tr>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>char *slovo = strtok(radek, &quot; \n&quot;);</code></td><td><code>strtok</code> vrátí ukazatel na první slovo řádku (slova odděluje mezera nebo konec řádku). Když slovo není, vrátí <code>NULL</code>.</td></tr><tr><td><code>if (slovo != NULL)</code></td><td>Než se na slovo podíváme, ověříme, že nějaké je.</td></tr></table></div>
+<table><tr><th>chyba</th><th>příklad</th><th>proč je to špatně</th></tr>
 <tr><td>dereference NULL</td><td><code>int *p = NULL; *p = 5;</code></td><td>na adrese 0 nic není, program spadne</td></tr>
 <tr><td>neinicializovaný ukazatel</td><td><code>int *p; *p = 5;</code></td><td><code>p</code> obsahuje náhodnou adresu, zapíšeš kamkoli</td></tr>
 <tr><td>adresa lokální proměnné z funkce</td><td><code>int *f(void) { int x = 5; return &amp;x; }</code></td><td><code>x</code> po skončení funkce zanikne, ukazatel míří do neplatné paměti</td></tr>
@@ -260,7 +290,8 @@ int main(void)
 </pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
 max = 9 na indexu 1
 data[1] = 0
-</pre><div class="box trap"><p><b>Nejčastější chyby</b></p><ul>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>void najdi_max(int *pole, int n, int **vysledek)</code></td><td><code>vysledek</code> je adresa ukazatele volajícího. Přes ni funkce změní, kam ten ukazatel ukazuje.</td></tr><tr><td><code>*vysledek = &amp;pole[0];</code></td><td>Ukazatel volajícího nastaví na první prvek pole.</td></tr><tr><td><code>if (pole[i] &gt; **vysledek)</code></td><td><code>*vysledek</code> je ukazatel volajícího, <code>**vysledek</code> hodnota, na kterou ukazuje (zatím největší prvek).</td></tr><tr><td><code>int *max;</code></td><td>Ukazatel, který funkce nastaví.</td></tr><tr><td><code>najdi_max(data, 5, &amp;max);</code></td><td>Posíláme adresu ukazatele <code>max</code>, proto <code>&amp;</code>.</td></tr><tr><td><code>(int) (max - data)</code></td><td>Rozdíl ukazatelů je index prvku (1). <code>(int)</code> ho převede na <code>int</code> pro <code>%d</code>.</td></tr><tr><td><code>*max = 0;</code></td><td>Zapíše nulu přímo do prvku pole, na který <code>max</code> ukazuje.</td></tr></table></div>
+<div class="box trap"><p><b>Nejčastější chyby</b></p><ul>
 <li>Zapomenout <code>&amp;</code> při volání funkce s výstupním parametrem, nebo <code>*</code> uvnitř ní.</li>
 <li>Zaměnit <code>p = ...</code> (přesměrování ukazatele) a <code>*p = ...</code> (změna hodnoty).</li>
 <li>Počítat velikost pole přes <code>sizeof</code> uvnitř funkce.</li>

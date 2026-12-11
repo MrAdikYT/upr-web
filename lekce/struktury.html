@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Struktury: UPR</title>
-<link rel="stylesheet" href="../assets/course.css?v=4">
+<link rel="stylesheet" href="../assets/course.css?v=5">
 </head>
 <body>
 <nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/upr-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
@@ -27,11 +27,13 @@
     int rok;
     float cena;
 };
-</pre><p>Tím jsi vytvořil nový <b>datový typ</b> <code>struct Kniha</code>. Zatím neexistuje žádná kniha, jen popis, jak kniha vypadá. Položkám uvnitř se říká <b>členy</b> (anglicky members). Proměnnou vytvoříš stejně jako u <code>int</code>:</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>struct Kniha {</code></td><td>Začátek definice nového typu jménem <code>struct Kniha</code>.</td></tr><tr><td><code>char nazev[50];</code></td><td>Člen <code>nazev</code>: pole 50 znaků pro text (49 znaků a <code>'\0'</code>).</td></tr><tr><td><code>int rok;</code></td><td>Člen <code>rok</code>: celé číslo.</td></tr><tr><td><code>float cena;</code></td><td>Člen <code>cena</code>: desetinné číslo.</td></tr><tr><td><code>};</code></td><td>Konec definice. Pozor, za složenou závorkou musí být středník.</td></tr></table></div>
+<p>Tím jsi vytvořil nový <b>datový typ</b> <code>struct Kniha</code>. Zatím neexistuje žádná kniha, jen popis, jak kniha vypadá. Položkám uvnitř se říká <b>členy</b> (anglicky members). Proměnnou vytvoříš stejně jako u <code>int</code>:</p>
 <pre class="code">struct Kniha k;
 k.rok = 1997;
 k.cena = 299.5f;
-</pre><p>K členům se přistupuje <b>tečkou</b>: <code>k.rok</code> je int, se kterým pracuješ jako s jakoukoli jinou proměnnou.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>struct Kniha k;</code></td><td>Vytvoří proměnnou <code>k</code>, jednu knihu. Všechny tři členy jsou v ní.</td></tr><tr><td><code>k.rok = 1997;</code></td><td>Tečka vybere člen. Do roku knihy <code>k</code> uloží 1997.</td></tr><tr><td><code>k.cena = 299.5f;</code></td><td><code>f</code> na konci říká, že číslo je typu <code>float</code>.</td></tr></table></div>
+<p>K členům se přistupuje <b>tečkou</b>: <code>k.rok</code> je int, se kterým pracuješ jako s jakoukoli jinou proměnnou.</p>
 <h3>typedef: kratší název</h3>
 <p>Psát pořád <code>struct Kniha</code> je zdlouhavé. <code>typedef</code> dá typu kratší jméno. V testech uvidíš skoro vždycky tenhle zápis:</p>
 <pre class="code">typedef struct {
@@ -42,7 +44,8 @@ k.cena = 299.5f;
 Bod a = { 3, 4 };              /* x = 3, y = 4, v poradi clenu */
 Bod b = { .y = 7, .x = 1 };    /* pojmenovane, poradi nevadi */
 Bod c = { 0 };                 /* vsechno na nulu */
-</pre><details class="recall"><summary>Zkus si: Co vypíše <code>Bod p = { 5 }; printf("%d %d", p.x, p.y);</code>?</summary><p><code>5 0</code>. První člen dostane 5, a jakmile inicializuješ aspoň jeden člen, ostatní se doplní nulami.</p></details>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>typedef struct { ... } Bod;</code></td><td>Definuje strukturu a rovnou jí dá jméno <code>Bod</code>. Pak stačí psát <code>Bod</code> místo <code>struct ...</code>.</td></tr><tr><td><code>Bod a = { 3, 4 };</code></td><td>Hodnoty se přiřadí členům v pořadí, v jakém jsou v definici: <code>x</code> = 3, <code>y</code> = 4.</td></tr><tr><td><code>Bod b = { .y = 7, .x = 1 };</code></td><td>Členy pojmenované tečkou, pořadí pak nevadí.</td></tr><tr><td><code>Bod c = { 0 };</code></td><td>První člen dostane 0 a ostatní se doplní nulami, takže je všechno nula.</td></tr></table></div>
+<details class="recall"><summary>Zkus si: Co vypíše <code>Bod p = { 5 }; printf("%d %d", p.x, p.y);</code>?</summary><p><code>5 0</code>. První člen dostane 5, a jakmile inicializuješ aspoň jeden člen, ostatní se doplní nulami.</p></details>
 <h2>2. Kopírování a funkce</h2>
 <p>Struktura se dá zkopírovat přiřazením, zkopírují se všechny členy najednou (i pole uvnitř):</p>
 <pre class="code">Bod a = { 1, 2 };
@@ -78,7 +81,8 @@ int main(void)
 </pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
 po posun_spatne: 1 2
 po posun:        11 2
-</pre><p>Funkce <code>posun</code> dostane <b>adresu</b> struktury (<code>&amp;p</code>). Přes ukazatel se ke členům přistupuje šipkou: <code>b-&gt;x</code> je zkratka za <code>(*b).x</code>.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>void posun_spatne(Bod b, int dx)</code></td><td>Funkce dostane <b>kopii</b> bodu.</td></tr><tr><td><code>b.x += dx;</code></td><td><code>+=</code> znamená <code>b.x = b.x + dx</code>. Změní se jen kopie.</td></tr><tr><td><code>void posun(Bod *b, int dx)</code></td><td>Funkce dostane <b>adresu</b> bodu.</td></tr><tr><td><code>b-&gt;x += dx;</code></td><td>Šipka <code>-&gt;</code> vybere člen struktury, na kterou ukazatel ukazuje. Mění originál.</td></tr><tr><td><code>posun_spatne(p, 10);</code></td><td>Pošle kopii <code>p</code>. Po návratu je <code>p</code> stejné.</td></tr><tr><td><code>posun(&amp;p, 10);</code></td><td>Pošle adresu <code>p</code> (<code>&amp;</code>). Po návratu je <code>p.x</code> o 10 větší.</td></tr><tr><td><code>printf(&quot;po posun:        %d %d\n&quot;, p.x, p.y);</code></td><td>Mezery v textu jsou jen proto, aby čísla v obou řádcích byla pod sebou.</td></tr></table></div>
+<p>Funkce <code>posun</code> dostane <b>adresu</b> struktury (<code>&amp;p</code>). Přes ukazatel se ke členům přistupuje šipkou: <code>b-&gt;x</code> je zkratka za <code>(*b).x</code>.</p>
 <table><tr><th>máš v ruce</th><th>přístup ke členu</th></tr>
 <tr><td>strukturu <code>Bod p</code></td><td><code>p.x</code></td></tr>
 <tr><td>ukazatel <code>Bod *u</code></td><td><code>u-&gt;x</code></td></tr>
@@ -90,7 +94,8 @@ po posun:        11 2
     Bod s = { (a.x + b.x) / 2, (a.y + b.y) / 2 };
     return s;
 }
-</pre><details class="recall"><summary>Zkus si: Funkce <code>void nuluj(Bod b) { b.x = 0; b.y = 0; }</code> se zavolá jako <code>nuluj(p);</code>. Změní se <code>p</code>?</summary><p>Ne. Funkce vynuluje svou kopii. Aby to fungovalo, musí brát <code>Bod *b</code>, uvnitř psát <code>b-&gt;x = 0;</code> a volat se jako <code>nuluj(&amp;p);</code>.</p></details>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>Bod stred(Bod a, Bod b)</code></td><td>Funkce dostane dva body a vrací <code>Bod</code>.</td></tr><tr><td><code>Bod s = { (a.x + b.x) / 2, (a.y + b.y) / 2 };</code></td><td>Nový bod uprostřed: průměr souřadnic (celočíselné dělení).</td></tr><tr><td><code>return s;</code></td><td>Vrátí celou strukturu najednou. Volá se třeba <code>Bod m = stred(a, b);</code></td></tr></table></div>
+<details class="recall"><summary>Zkus si: Funkce <code>void nuluj(Bod b) { b.x = 0; b.y = 0; }</code> se zavolá jako <code>nuluj(p);</code>. Změní se <code>p</code>?</summary><p>Ne. Funkce vynuluje svou kopii. Aby to fungovalo, musí brát <code>Bod *b</code>, uvnitř psát <code>b-&gt;x = 0;</code> a volat se jako <code>nuluj(&amp;p);</code>.</p></details>
 <h2>3. Řetězce ve struktuře</h2>
 <p>Když má struktura člen <code>char nazev[50]</code>, nemůžeš do něj přiřadit řetězec rovnítkem. Pole se v C přiřadit nedá, musíš text zkopírovat přes <code>strcpy</code>:</p>
 <pre class="code">Kniha k;
@@ -150,7 +155,8 @@ Babicka 1855 159
 </pre><div class="lbl">spuštění a výstup</div><pre class="io">$ ./main
 Nejstarsi: Babicka (1855)
 Prumerna cena: 269.30
-</pre><p>Všimni si, že si pamatujeme <b>index</b> nejstarší knihy, ne její kopii. Na konci přes něj vypíšeme všechny údaje.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>Kniha knihy[100];</code></td><td>Pole 100 struktur. Zatím jsou prázdné, <code>pocet</code> říká, kolik je jich vyplněných.</td></tr><tr><td><code>while (pocet &lt; 100 &amp;&amp; fgets(radek, sizeof(radek), stdin) != NULL)</code></td><td><code>&amp;&amp;</code> je „a zároveň“. Čte řádek po řádku, dokud je místo v poli a dokud vstup nekončí (<code>fgets</code> vrátí <code>NULL</code>).</td></tr><tr><td><code>char *nazev = strtok(radek, &quot; \n&quot;);</code></td><td>První slovo řádku. <code>strtok</code> slova odděluje mezerou nebo koncem řádku.</td></tr><tr><td><code>char *rok = strtok(NULL, &quot; \n&quot;);</code></td><td>Další slovo téhož řádku: při dalším volání se místo řádku předává <code>NULL</code>.</td></tr><tr><td><code>if (nazev == NULL || ... || strlen(nazev) &gt;= 50)</code></td><td>Neúplný řádek nebo příliš dlouhý název přeskočíme (<code>continue</code> skočí na další kolo cyklu).</td></tr><tr><td><code>strcpy(knihy[pocet].nazev, nazev);</code></td><td>Zkopíruje text do členu <code>nazev</code> knihy na indexu <code>pocet</code>.</td></tr><tr><td><code>knihy[pocet].cena = (float) atof(cena);</code></td><td><code>atof</code> převede text na <code>double</code>, <code>(float)</code> na <code>float</code>.</td></tr><tr><td><code>pocet++;</code></td><td>Kniha je uložená, příští půjde na další index.</td></tr><tr><td><code>if (knihy[i].rok &lt; knihy[nejstarsi].rok)</code></td><td>Porovná rok aktuální knihy s rokem zatím nejstarší. Když je starší, zapamatuje si její index.</td></tr><tr><td><code>printf(&quot;Prumerna cena: %.2f\n&quot;, soucet / pocet);</code></td><td><code>%.2f</code> vypíše desetinné číslo se dvěma desetinnými místy.</td></tr></table></div>
+<p>Všimni si, že si pamatujeme <b>index</b> nejstarší knihy, ne její kopii. Na konci přes něj vypíšeme všechny údaje.</p>
 <h3>Vnořené struktury</h3>
 <p>Člen struktury může být zase struktura. Pak se tečky řetězí:</p>
 <pre class="code">typedef struct {
@@ -164,7 +170,8 @@ typedef struct {
 
 Osoba o = { &quot;Jan&quot;, { 12, 5, 2004 } };
 printf(&quot;%s se narodil v roce %d\n&quot;, o.jmeno, o.narozeni.rok);
-</pre><h2>5. Řazení pole struktur přes qsort</h2>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>Datum narozeni;</code></td><td>Člen typu <code>Datum</code>, tedy struktura ve struktuře.</td></tr><tr><td><code>Osoba o = { &quot;Jan&quot;, { 12, 5, 2004 } };</code></td><td>Vnitřní složené závorky vyplní vnořené datum.</td></tr><tr><td><code>o.narozeni.rok</code></td><td>Nejdřív člen <code>narozeni</code> osoby <code>o</code>, z něj člen <code>rok</code>.</td></tr></table></div>
+<h2>5. Řazení pole struktur přes qsort</h2>
 <p><code>qsort</code> ze <code>stdlib.h</code> umí seřadit jakékoli pole. Potřebuje vědět, kde pole začíná, kolik má prvků, jak je jeden prvek velký a jak dva prvky porovnat. Porovnání napíšeš jako funkci, která dostane dva ukazatele <code>const void *</code>:</p>
 <pre class="code">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -202,7 +209,8 @@ int main(void)
 2. Eva     12
 3. Petr    12
 4. Ota      5
-</pre><p>Uvnitř porovnávací funkce si <code>const void *</code> převedeš na ukazatel na svou strukturu a dál pracuješ přes <code>-&gt;</code>. Odčítání <code>y-&gt;body - x-&gt;body</code> řadí sestupně, prohozením na <code>x-&gt;body - y-&gt;body</code> řadíš vzestupně.</p>
+</pre><div class="rozbor"><div class="lbl">Co dělá který řádek</div><table class="rz"><tr><td><code>int podle_bodu(const void *a, const void *b)</code></td><td>Porovnávací funkce pro <code>qsort</code>. Dostane adresy dvou prvků. <code>void *</code> je „adresa čehokoli“, protože <code>qsort</code> neví, co řadíš.</td></tr><tr><td><code>const Hrac *x = a;</code></td><td>Řekneme, že na adrese <code>a</code> je <code>Hrac</code>. Dál pracujeme přes <code>x-&gt;</code>.</td></tr><tr><td><code>return y-&gt;body - x-&gt;body;</code></td><td>Má-li <code>x</code> víc bodů, výsledek je záporný a <code>x</code> půjde dopředu. Řadí se tedy sestupně.</td></tr><tr><td><code>return strcmp(x-&gt;jmeno, y-&gt;jmeno);</code></td><td>Při stejných bodech rozhodne abeceda.</td></tr><tr><td><code>Hrac h[] = { { &quot;Petr&quot;, 12 }, ... };</code></td><td>Pole struktur vyplněné rovnou v kódu.</td></tr><tr><td><code>qsort(h, n, sizeof(Hrac), podle_bodu);</code></td><td>Co řadit, kolik prvků, jak velký je jeden prvek a jakou funkcí porovnávat (jen jméno funkce, bez závorek).</td></tr><tr><td><code>printf(&quot;%d. %-6s %3d\n&quot;, i + 1, h[i].jmeno, h[i].body);</code></td><td>Pořadí od 1, jméno zarovnané <b>doleva</b> na 6 znaků (<code>-</code> = doleva) a body doprava na 3 znaky, aby byly sloupce rovně.</td></tr></table></div>
+<p>Uvnitř porovnávací funkce si <code>const void *</code> převedeš na ukazatel na svou strukturu a dál pracuješ přes <code>-&gt;</code>. Odčítání <code>y-&gt;body - x-&gt;body</code> řadí sestupně, prohozením na <code>x-&gt;body - y-&gt;body</code> řadíš vzestupně.</p>
 <div class="box trap"><p><b>Pozor u desetinných čísel:</b> porovnávací funkce vrací <code>int</code>. Rozdíl <code>0.4</code> by se oříznul na <code>0</code> a prvky by vypadaly stejně. U <code>double</code> proto vracej výsledek podmínek: <code>if (a &lt; b) return -1; if (a &gt; b) return 1; return 0;</code></p></div>
 <details class="recall"><summary>Zkus si: Jak by vypadal výpis, kdyby <code>podle_bodu</code> vracela jen <code>y-&gt;body - x-&gt;body</code> bez druhého řazení?</summary><p>Anna by byla první a Ota poslední, ale pořadí Petra a Evy (oba 12 bodů) by nebylo jisté. <code>qsort</code> nezaručuje, že shodné prvky zůstanou v původním pořadí. Proto zadání skoro vždycky říká, jak řadit při shodě.</p></details>
 <h2>Cvičení</h2>
